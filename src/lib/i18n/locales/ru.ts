@@ -743,6 +743,34 @@ const ru: Record<TranslationKeys, string> = {
   forecastRecPositive: "положительный",
   forecastRecNegative: "отрицательный",
 
+  // ---- Navigation groups (iter 152 sidebar) ----
+  navGroupDesk: "Рабочий стол",
+  navGroupMarket: "Рынок",
+  navGroupOpportunities: "Возможности",
+  navGroupAnalytics: "Аналитика",
+  openNavigation: "Навигация",
+
+  // ---- Opportunity hero (iter 152 command center) ----
+  heroCaption: "Главная возможность",
+  heroRegion: "Текущая лучшая возможность",
+  heroQuestion: "Что выгоднее делать сейчас?",
+  heroBadgeFlip: "ФЛИП",
+  heroBadgeFarm: "ФАРМ",
+  heroBadgeWatch: "НАБЛЮДЕНИЕ",
+  heroFlipDetail: "Лучший флип по скорингу — спред {0}%. Полный разбор на вкладке «Флиппинг».",
+  heroFlipNoSpread: "Лучший флип по скорингу. Полный разбор на вкладке «Флиппинг».",
+  heroScore: "Скор",
+  heroDelta7d: "Δ 7д",
+  heroFarmDetail: "Спрос растёт ({0} за 7 дней) — фармите эту механику сейчас.",
+  heroWatchTitle: "Следите за рынком",
+  heroWatchDetail: "Сегодня нет сильных сигналов — категории стабильны. Проверьте после следующего снимка данных.",
+  heroWaitingData: "Ожидает данных…",
+  heroBackendOffline: "Аналитический бэкенд офлайн — рыночные данные обновляются.",
+  heroActiveSignals: "Активные сигналы",
+  heroVolume24h: "Объём 24ч",
+  heroRisingCategories: "Растущие категории",
+  heroFallingCategories: "Падающие категории",
+
   // ---- Accessibility: aria-label i18n keys ----
   ariaDashboardSections: "Разделы дашборда",
   ariaCategoryFilter: "Фильтр по категориям",

@@ -1,6 +1,6 @@
 # PoE2 Market Dashboard — Architecture
 
-> **Version:** 1.2 | **Date:** 2026-07-13 (iter 149 — Gold Map ROI (P10) tab removed. Tab count 16→15. Backend route `/api/v1/arbitrage/triangular/history` KEPT for TD-3 persistence. See STATUS.md KI-35.)
+> **Version:** 1.3 | **Date:** 2026-12-07 (iter 152 — command-center shell: 15-tab horizontal strip → persistent grouped sidebar rail (`dashboard-sidebar.tsx`, desktop lg+) + mobile Sheet nav; same Radix `Tabs` semantics (role="tab", TAB_MAP shortcuts, uiState.activeTab). Overview recomposed: NEW `opportunity-hero.tsx` («Что выгоднее делать сейчас?» + KPI strip) above a two-column decision grid. Tab set unchanged (15). See STATUS.md + worklog iter-152.)
 
 ---
 
@@ -245,9 +245,17 @@ P10. Read-only artifacts    — cache-snapshot.json is generated, never hand-edi
 
 ## 9. Frontend Tab Architecture
 
+> **iter 152 navigation note:** the 15 tabs now render in a persistent grouped
+> sidebar rail (`src/components/dashboard/dashboard-sidebar.tsx`, desktop lg+,
+> groups: Desk / Market / Opportunities / Analytics) instead of a horizontal
+> `TabsList` strip; below lg they live in a mobile `Sheet`. Same Radix
+> `Tabs` primitives + parent scope — `role="tab"` semantics, TAB_MAP keyboard
+> shortcuts (1–0) and `uiState.activeTab` persistence are all unchanged.
+> `dashboard-toolbar.tsx` now renders only the action row + category chips.
+
 | Tab | Backend Required | Key Components | Data Source |
-|-----|-----------------|----------------|-------------|
-| Overview | No | market-overview, phase-hints-widget, leveling-uniques-widget | /api/poe2/overview, /api/flipper/phase-hints, /api/flipper/leveling-uniques |
+|-----|-----------------|----------------|------------|
+| Overview | No | opportunity-hero (iter 152), content-pulse-widget, phase-hints-widget, leveling-uniques-widget, market-overview, comparative-chart | /api/poe2/overview, /api/flipper/flips, /api/flipper/content-pulse, /api/flipper/phase-hints, /api/flipper/leveling-uniques |
 | Currencies | No | virtual-currency-grid | /api/poe2/currencies |
 | Uniques | No | unique-table, candlestick-chart | /api/poe2/uniques |
 | Exchange | No | exchange-table, exchange-pair-card | /api/poe2/exchange |

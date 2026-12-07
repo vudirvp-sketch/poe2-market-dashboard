@@ -2,49 +2,27 @@
 
 /**
  * DashboardToolbar — extracted from dashboard-page.tsx (P2-1, iter 73, step 4a).
+ * iter 152 (command-center redesign): the tab strip moved to DashboardSidebar
+ * (vertical grouped rail). This component now renders ONLY the secondary
+ * action-button row that sits above the tab content area:
  *
- * Renders the tab strip + the secondary action-button row that sit above the
- * tab content area:
- *
- *   - `<TabsList>` with all 10 tab triggers (Overview / Currencies / Uniques /
- *     Exchange / Flips / Optimizer / Analyst / Liquid-chain / Graph / Watchlist).
- *   - Action buttons on the right: keyboard-shortcuts help, price alerts
- *     (with pluralised badge count), item comparison (visible only when ≥1
- *     item is selected for comparison), pair comparison (same conditional).
+ *   - Action buttons: keyboard-shortcuts help, price alerts (with pluralised
+ *     badge count), item comparison (visible only when ≥1 item is selected),
+ *     pair comparison (same conditional).
  *   - Category-filter chips for the Currencies / Uniques tabs.
  *
  * The component owns NO state. Every value and every callback is passed in as
  * a prop from the parent `Dashboard` — the same props-passing convention used
  * by the iter 71-72 tab extractions (`ExchangeTabContent`, `CurrenciesTabContent`,
  * `UniquesTabContent`, `OverviewTabContent`).
- *
- * The Tabs component is passed in as a render-prop wrapper because the parent
- * owns the `<Tabs value=... onValueChange=...>` scope — only the list and the
- * action row belong here. We render the TabsList + buttons in their normal
- * layout; the parent continues to render `<TabsContent>` siblings.
  */
 
 import {
-  Coins,
-  Shield,
-  ArrowLeftRight,
-  Star,
-  BarChart3,
-  TrendingUp,
-  Route,
   Keyboard,
   Bell,
   GitCompare,
-  LineChart,
-  Droplets,
-  Gem,
-  Sparkles,
-  Activity,
-  Clock,
-  Calendar,
-  ArrowUpDown,
+  ArrowLeftRight,
 } from "lucide-react";
-import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -105,60 +83,39 @@ export function DashboardToolbar(props: DashboardToolbarProps) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <TabsList aria-label={t("ariaDashboardSections")}>
-        <TabsTrigger value="overview" className="gap-1.5" aria-label={t("tabOverview")}>
-          <BarChart3 className="h-4 w-4" aria-hidden="true" /> {t("tabOverview")}
-        </TabsTrigger>
-        <TabsTrigger value="currencies" className="gap-1.5" aria-label={t("tabCurrencies")}>
-          <Coins className="h-4 w-4" aria-hidden="true" /> {t("tabCurrencies")}
-        </TabsTrigger>
-        <TabsTrigger value="uniques" className="gap-1.5" aria-label={t("tabUniques")}>
-          <Shield className="h-4 w-4" aria-hidden="true" /> {t("tabUniques")}
-        </TabsTrigger>
-        <TabsTrigger value="exchange" className="gap-1.5" aria-label={t("tabExchange")}>
-          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" /> {t("tabExchange")}
-        </TabsTrigger>
-        {/* Arbitrage tab removed (iter 34) — merged into Flips */}
-        <TabsTrigger value="flips" className="gap-1.5" aria-label={t("tabFlips")}>
-          <TrendingUp className="h-4 w-4" aria-hidden="true" /> {t("tabFlips")}
-        </TabsTrigger>
-        <TabsTrigger value="optimizer" className="gap-1.5" aria-label={t("tabOptimizer") || "Optimizer"}>
-          <Route className="h-4 w-4" aria-hidden="true" /> {t("tabOptimizer") || "Optimizer"}
-        </TabsTrigger>
-        <TabsTrigger value="analyst" className="gap-1.5" aria-label={t("tabAnalyst") || "Analyst"}>
-          <LineChart className="h-4 w-4" aria-hidden="true" /> {t("tabAnalyst") || "Analyst"}
-        </TabsTrigger>
-        {/* F2 (iter 74): Storage Value tab — Hold/Sell decision per currency. */}
-        <TabsTrigger value="storage-value" className="gap-1.5" aria-label={t("tabStorageValue")}>
-          <Gem className="h-4 w-4" aria-hidden="true" /> {t("tabStorageValue")}
-        </TabsTrigger>
-        {/* F5 (iter 77): Speculation tab — BUY/SELL/HOLD signals per currency. */}
-        <TabsTrigger value="speculation" className="gap-1.5" aria-label={t("tabSpeculation")}>
-          <Sparkles className="h-4 w-4" aria-hidden="true" /> {t("tabSpeculation")}
-        </TabsTrigger>
-        {/* F7 / P8 (iter 97): Circuit Patterns tab — trajectory classification. */}
-        <TabsTrigger value="circuit-patterns" className="gap-1.5" aria-label={t("tabCircuitPatterns")}>
-          <Activity className="h-4 w-4" aria-hidden="true" /> {t("tabCircuitPatterns")}
-        </TabsTrigger>
-        {/* P4 (iter 98): Intraday Patterns tab — time-of-day heatmap. */}
-        <TabsTrigger value="intraday-patterns" className="gap-1.5" aria-label={t("tabIntradayPatterns")}>
-          <Clock className="h-4 w-4" aria-hidden="true" /> {t("tabIntradayPatterns")}
-        </TabsTrigger>
-        {/* P5 (iter 99): Weekly Patterns tab — weekday/weekend heatmap. */}
-        <TabsTrigger value="weekly-patterns" className="gap-1.5" aria-label={t("tabWeeklyPatterns")}>
-          <Calendar className="h-4 w-4" aria-hidden="true" /> {t("tabWeeklyPatterns")}
-        </TabsTrigger>
-        {/* P7 (iter 109): Mirror/Divine Arbitrage tab — single-object rate detector. */}
-        <TabsTrigger value="mirror-divine-arb" className="gap-1.5" aria-label={t("tabMirrorDivineArb")}>
-          <ArrowUpDown className="h-4 w-4" aria-hidden="true" /> {t("tabMirrorDivineArb")}
-        </TabsTrigger>
-        <TabsTrigger value="liquid-chain" className="gap-1.5" aria-label={t("tabLiquidChain")}>
-          <Droplets className="h-4 w-4" aria-hidden="true" /> {t("tabLiquidChain")}
-        </TabsTrigger>
-        <TabsTrigger value="watchlist" className="gap-1.5" aria-label={t("tabWatchlist")}>
-          <Star className="h-4 w-4" aria-hidden="true" /> {t("tabWatchlist")}
-        </TabsTrigger>
-      </TabsList>
+      <div className="flex items-center gap-2">
+        {/* Category filter buttons (only for currencies/uniques) — iter 152:
+            moved to the LEADING position since the tab strip is gone. */}
+        {showCategoryFilter && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("ariaCategoryFilter")}>
+            <Badge
+              variant={categoryFilter === "all" ? "default" : "outline"}
+              className="cursor-pointer"
+              onClick={() => onCategoryChange("all")}
+              role="button"
+              aria-pressed={categoryFilter === "all"}
+              tabIndex={0}
+            >
+              {t("all")}
+            </Badge>
+            {currentCategories.map((cat) => (
+              <Badge
+                key={cat.name}
+                variant={
+                  categoryFilter === cat.name ? "default" : "outline"
+                }
+                className="cursor-pointer"
+                onClick={() => onCategoryChange(cat.name)}
+                role="button"
+                aria-pressed={categoryFilter === cat.name}
+                tabIndex={0}
+              >
+                {cat.displayName}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center gap-2">
         {/* §3.2: Keyboard Shortcuts help button */}
@@ -215,37 +172,6 @@ export function DashboardToolbar(props: DashboardToolbarProps) {
             <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
             {tp(t("_pl_pairCompare"), pairComparisonCount, { "0": pairComparisonCount })}
           </Button>
-        )}
-
-        {/* Category filter buttons (only for currencies/uniques) */}
-        {showCategoryFilter && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("ariaCategoryFilter")}>
-            <Badge
-              variant={categoryFilter === "all" ? "default" : "outline"}
-              className="cursor-pointer"
-              onClick={() => onCategoryChange("all")}
-              role="button"
-              aria-pressed={categoryFilter === "all"}
-              tabIndex={0}
-            >
-              {t("all")}
-            </Badge>
-            {currentCategories.map((cat) => (
-              <Badge
-                key={cat.name}
-                variant={
-                  categoryFilter === cat.name ? "default" : "outline"
-                }
-                className="cursor-pointer"
-                onClick={() => onCategoryChange(cat.name)}
-                role="button"
-                aria-pressed={categoryFilter === cat.name}
-                tabIndex={0}
-              >
-                {cat.displayName}
-              </Badge>
-            ))}
-          </div>
         )}
       </div>
     </div>

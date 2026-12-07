@@ -2,34 +2,24 @@
 
 /**
  * OverviewTabContent — extracted from dashboard-page.tsx (P2-1, iter 72).
+ * iter 152 (command-center redesign, stage 2): recomposed as a trading
+ * command center. The page now answers "What should I do right now?"
+ * top-to-bottom instead of stacking five equal-weight widgets:
  *
- * The Overview tab is the default landing view. It composes five panels,
- * each wrapped in its own ErrorBoundary so a failure in one doesn't
- * blank out the others:
- *
- *   1. ContentPulseWidget (F4, iter 76) — "Что фармить сегодня" card with
- *      top rising/falling league mechanics + per-category item movers.
- *      Surfaces the F3 backend (/api/v1/content-pulse) on the main
- *      dashboard so the user sees actionable signals on first load.
- *   2. PhaseHintsWidget (F6, iter 78) — "League phase context" banner
- *      with the current phase (EARLY/MID/LATE) + bulleted advisory hints
- *      (Temporalis, skill gems 18-20 lvl, etc.). Surfaces the F6
- *      backend (/api/v1/phase-hints) directly below the Content Pulse
- *      widget so users see phase-aware context on first load.
- *   3. LevelingUniquesWidget (P3, iter 100) — "Leveling Uniques Lifecycle"
- *      table with per-item lifecycle stage (PRE_PEAK / AT_PEAK /
- *      POST_PEAK) + recommendation (BUY_OR_HOLD / SELL_NOW /
- *      AVOID_BUYING). Surfaces the P3 backend
- *      (/api/v1/leveling-uniques) directly below the PhaseHints widget
- *      so users see leveling-unique sell/buy windows right after the
- *      phase context. Only depends on PhaseDetector — immune to KI-11
- *      (upstream API 404 errors).
- *   4. MarketOverview  — top movers + summary tiles.
+ *   1. OpportunityHero (iter 152) — the single best current action
+ *      (top flip or hottest farming mechanic) + a 4-KPI strip.
+ *   2. ContentPulseWidget (F4, iter 76) — "Что фармить сегодня" two-column
+ *      card (rising vs falling mechanics). NOW in a side-by-side grid with
+ *      the phase context so the first screen holds the decision info.
+ *   3. PhaseHintsWidget (F6, iter 78) + LevelingUniquesWidget (P3, iter 100)
+ *      — phase-aware advisory context (right column of the grid).
+ *   4. MarketOverview — top movers + summary tiles + volume trend.
  *   5. ComparativeChart — relative-performance chart against a
  *      reference currency.
  *
  * All state lives in the parent (Dashboard) — this component is a pure
- * presentational wrapper.
+ * presentational wrapper. Every panel is wrapped in its own ErrorBoundary
+ * so a failure in one doesn't blank out the others (unchanged convention).
  *
  * Pattern: same props-passing convention as ExchangeTabContent (iter 71)
  * and CurrenciesTabContent / UniquesTabContent (iter 72).
@@ -40,6 +30,7 @@ import { ComparativeChart } from "@/components/dashboard/comparative-chart";
 import { ContentPulseWidget } from "@/components/dashboard/content-pulse-widget";
 import { PhaseHintsWidget } from "@/components/dashboard/phase-hints-widget";
 import { LevelingUniquesWidget } from "@/components/dashboard/leveling-uniques-widget";
+import { OpportunityHero } from "@/components/dashboard/opportunity-hero";
 import { ErrorBoundary } from "@/components/dashboard/error-boundary";
 
 import type { PoeItem } from "@/lib/types";
@@ -72,37 +63,44 @@ export function OverviewTabContent(props: OverviewTabContentProps) {
   } = props;
 
   return (
-    <>
-      {/* F4 (iter 76) — "Что фармить сегодня" widget.
-          Placed FIRST on the Overview tab so the user sees actionable
-          farming signals immediately on dashboard load, before the
-          market overview / comparative chart. */}
-      <ErrorBoundary fallbackTitle={t("fallbackContentPulse")}>
-        <ContentPulseWidget backendOnline={backendOnline} />
+    <div className="space-y-6">
+      {/* iter 152 (command-center stage 2) — hero opportunity panel.
+          Answers "What should I do right now?" first: best flip or hottest
+          farming mechanic + KPI strip (active signals / 24h volume /
+          rising / falling categories). */}
+      <ErrorBoundary fallbackTitle={t("fallbackMarketOverview")}>
+        <OpportunityHero backendOnline={backendOnline} league={league} />
       </ErrorBoundary>
 
-      {/* F6 (iter 78) — Phase-aware hints banner.
-          Placed directly below the Content Pulse widget so the user
-          sees phase-aware advisory context (Temporalis, skill gems,
-          etc.) alongside the live farming signals. The hint table is
-          hardcoded and does NOT depend on the DataSnapshot — it only
-          uses the PhaseDetector (which is always available). */}
-      <ErrorBoundary fallbackTitle={t("fallbackPhaseHints")}>
-        <PhaseHintsWidget backendOnline={backendOnline} />
-      </ErrorBoundary>
+      {/* Decision grid: farming signals (left, 3/5) + phase context (right,
+          2/5). On < lg screens the columns stack: signals first, then the
+          advisory context. */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:items-start">
+        <div className="lg:col-span-3 space-y-6 min-w-0">
+          {/* F4 (iter 76) — "Что фармить сегодня" widget. */}
+          <ErrorBoundary fallbackTitle={t("fallbackContentPulse")}>
+            <ContentPulseWidget backendOnline={backendOnline} />
+          </ErrorBoundary>
+        </div>
 
-      {/* P3 (iter 100) — Leveling Uniques Lifecycle widget.
-          Placed directly below the PhaseHints widget so the user sees
-          leveling-unique sell/buy windows right after the phase context.
-          Static table of well-known leveling uniques (Polcirkeln, Wall
-          of Brambles, Mana Leech Support, etc.) with per-item lifecycle
-          stage (PRE_PEAK / AT_PEAK / POST_PEAK) + recommendation
-          (BUY_OR_HOLD / SELL_NOW / AVOID_BUYING). Only depends on
-          PhaseDetector — immune to KI-11 (upstream API 404 errors). */}
-      <ErrorBoundary fallbackTitle={t("fallbackLevelingUniques")}>
-        <LevelingUniquesWidget backendOnline={backendOnline} />
-      </ErrorBoundary>
+        <div className="lg:col-span-2 space-y-6 min-w-0">
+          {/* F6 (iter 78) — Phase-aware hints banner. The hint table is
+              hardcoded and does NOT depend on the DataSnapshot — it only
+              uses the PhaseDetector (which is always available). */}
+          <ErrorBoundary fallbackTitle={t("fallbackPhaseHints")}>
+            <PhaseHintsWidget backendOnline={backendOnline} />
+          </ErrorBoundary>
 
+          {/* P3 (iter 100) — Leveling Uniques Lifecycle widget. Only
+              depends on PhaseDetector — immune to KI-11 (upstream API
+              404 errors). */}
+          <ErrorBoundary fallbackTitle={t("fallbackLevelingUniques")}>
+            <LevelingUniquesWidget backendOnline={backendOnline} />
+          </ErrorBoundary>
+        </div>
+      </div>
+
+      {/* Market dynamics — movers, KPI tiles, volume trend, heatmap. */}
       <ErrorBoundary fallbackTitle={t("fallbackMarketOverview")}>
         <MarketOverview
           realm={realm}
@@ -122,6 +120,6 @@ export function OverviewTabContent(props: OverviewTabContentProps) {
           allItems={allItems}
         />
       </ErrorBoundary>
-    </>
+    </div>
   );
 }

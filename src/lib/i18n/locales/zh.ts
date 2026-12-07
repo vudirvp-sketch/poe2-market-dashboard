@@ -807,6 +807,34 @@ const zh: Record<TranslationKeys, string> = {
   forecastRecPositive: "正向",
   forecastRecNegative: "负向",
 
+  // ---- Navigation groups (iter 152 sidebar) ----
+  navGroupDesk: "工作台",
+  navGroupMarket: "市场",
+  navGroupOpportunities: "机会",
+  navGroupAnalytics: "分析",
+  openNavigation: "导航",
+
+  // ---- Opportunity hero (iter 152 command center) ----
+  heroCaption: "首选机会",
+  heroRegion: "当前最佳机会",
+  heroQuestion: "现在做什么最划算？",
+  heroBadgeFlip: "倒卖",
+  heroBadgeFarm: "刷图",
+  heroBadgeWatch: "观望",
+  heroFlipDetail: "评分最高的倒卖机会——价差 {0}%。完整分析见「倒卖」标签页。",
+  heroFlipNoSpread: "评分最高的倒卖机会。完整分析见「倒卖」标签页。",
+  heroScore: "评分",
+  heroDelta7d: "Δ 7天",
+  heroFarmDetail: "需求正在上升（7天 {0}）——现在就去刷这个机制。",
+  heroWatchTitle: "观望市场",
+  heroWatchDetail: "今天没有强烈信号——各类别保持稳定。下次数据快照后再来看看。",
+  heroWaitingData: "等待数据…",
+  heroBackendOffline: "分析后端离线——行情数据仍在更新。",
+  heroActiveSignals: "活跃信号",
+  heroVolume24h: "24h 成交量",
+  heroRisingCategories: "上升类别",
+  heroFallingCategories: "下降类别",
+
   // ---- Accessibility: aria-label i18n keys ----
   ariaDashboardSections: "仪表板分区",
   ariaCategoryFilter: "类别筛选",

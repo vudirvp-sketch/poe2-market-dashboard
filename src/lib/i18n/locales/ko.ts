@@ -807,6 +807,34 @@ const ko: Record<TranslationKeys, string> = {
   forecastRecPositive: "긍정적",
   forecastRecNegative: "부정적",
 
+  // ---- Navigation groups (iter 152 sidebar) ----
+  navGroupDesk: "워크스페이스",
+  navGroupMarket: "시장",
+  navGroupOpportunities: "기회",
+  navGroupAnalytics: "분석",
+  openNavigation: "탐색",
+
+  // ---- Opportunity hero (iter 152 command center) ----
+  heroCaption: "최우선 기회",
+  heroRegion: "현재 최고 기회",
+  heroQuestion: "지금 무엇이 가장 유리한가?",
+  heroBadgeFlip: "플립",
+  heroBadgeFarm: "파밍",
+  heroBadgeWatch: "관망",
+  heroFlipDetail: "평점이 가장 높은 플립 기회 — 스프레드 {0}%. 전체 분석은 '플립' 탭에서.",
+  heroFlipNoSpread: "평점이 가장 높은 플립 기회. 전체 분석은 '플립' 탭에서.",
+  heroScore: "평점",
+  heroDelta7d: "Δ 7일",
+  heroFarmDetail: "수요가 상승 중입니다(7일 {0}) — 지금 이 콘텐츠를 파밍하세요.",
+  heroWatchTitle: "시장 지켜보기",
+  heroWatchDetail: "오늘은 강한 신호가 없습니다 — 카테고리가 안정적입니다. 다음 스냅샷 후 다시 확인하세요.",
+  heroWaitingData: "데이터 대기 중…",
+  heroBackendOffline: "분석 백엔드 오프라인 — 시세 데이터는 계속 갱신됩니다.",
+  heroActiveSignals: "활성 신호",
+  heroVolume24h: "24h 거래량",
+  heroRisingCategories: "상승 카테고리",
+  heroFallingCategories: "하락 카테고리",
+
   // ---- Accessibility: aria-label i18n keys ----
   ariaDashboardSections: "대시보드 섹션",
   ariaCategoryFilter: "카테고리 필터",

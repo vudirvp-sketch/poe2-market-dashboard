@@ -3,6 +3,16 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
+// iter 152 (command-center redesign, stage 1): mobile nav Sheet — the sidebar
+// rail is hidden below lg and reached through this Sheet instead.
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 import { Header } from "@/components/dashboard/header";
 // P2-1 (iter 71): ExchangeTabContent extracted from this file.
@@ -12,7 +22,15 @@ import { CurrenciesTabContent } from "@/components/dashboard/currencies-tab-cont
 import { UniquesTabContent } from "@/components/dashboard/uniques-tab-content";
 import { OverviewTabContent } from "@/components/dashboard/overview-tab-content";
 // P2-1 (iter 73, step 4a): DashboardToolbar extracted (TabsList + action buttons + category chips).
+// iter 152: the tab strip moved to DashboardSidebar; DashboardToolbar now renders
+// the action-button row + category chips only.
 import { DashboardToolbar } from "@/components/dashboard/dashboard-toolbar";
+// iter 152 (command-center redesign, stage 1): vertical grouped navigation rail
+// (desktop) + Sheet body (mobile). Same Radix Tabs primitives as the old strip.
+import {
+  DashboardSidebar,
+  DashboardSidebarMobile,
+} from "@/components/dashboard/dashboard-sidebar";
 // P2-1 (iter 73, step 4b): DashboardDialogs extracted (8 dialog/sheet/banner wrappers).
 import { DashboardDialogs } from "@/components/dashboard/dashboard-dialogs";
 // WatchlistTab — lazy-loaded (Phase 4.1)
@@ -213,6 +231,27 @@ const TAB_MAP = [
   "watchlist",
 ];
 
+// iter 152: labels for TAB_MAP in the same order — used by the mobile nav
+// trigger button ("you are here" indicator). Falls back to the raw tab value
+// for keys the i18n bundle types as optional (tabOptimizer / tabAnalyst).
+const TAB_LABEL_KEYS: Record<string, "tabOverview" | "tabCurrencies" | "tabUniques" | "tabExchange" | "tabFlips" | "tabOptimizer" | "tabAnalyst" | "tabStorageValue" | "tabSpeculation" | "tabCircuitPatterns" | "tabIntradayPatterns" | "tabWeeklyPatterns" | "tabMirrorDivineArb" | "tabLiquidChain" | "tabWatchlist"> = {
+  overview: "tabOverview",
+  currencies: "tabCurrencies",
+  uniques: "tabUniques",
+  exchange: "tabExchange",
+  flips: "tabFlips",
+  optimizer: "tabOptimizer",
+  analyst: "tabAnalyst",
+  "storage-value": "tabStorageValue",
+  speculation: "tabSpeculation",
+  "circuit-patterns": "tabCircuitPatterns",
+  "intraday-patterns": "tabIntradayPatterns",
+  "weekly-patterns": "tabWeeklyPatterns",
+  "mirror-divine-arb": "tabMirrorDivineArb",
+  "liquid-chain": "tabLiquidChain",
+  watchlist: "tabWatchlist",
+};
+
 // ============================================================================
 // Main Dashboard
 // ============================================================================
@@ -271,6 +310,9 @@ export function Dashboard() {
   // --- §2.3: Extended filters panel ---
   const [extendedFiltersOpen, setExtendedFiltersOpen] = useState(false);
 
+  // --- iter 152: mobile navigation Sheet (sidebar rail is lg+ only) ---
+  const [navOpen, setNavOpen] = useState(false);
+
   // --- §3.2: Keyboard shortcuts state ---
   const [highlightedRowIndex, setHighlightedRowIndex] = useState<number | null>(null);
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
@@ -324,6 +366,14 @@ export function Dashboard() {
 
   // --- i18n ---
   const { t, tp } = useI18n();
+
+  // iter 152: display label of the active tab (mobile nav trigger).
+  // The two optional i18n keys fall back to their English names.
+  const activeTabLabel =
+    TAB_LABEL_KEYS[tab] !== undefined
+      ? t(TAB_LABEL_KEYS[tab]) ||
+        (tab === "optimizer" ? "Optimizer" : tab === "analyst" ? "Analyst" : tab)
+      : tab;
 
   // ============================================================================
   // Flipper backend health / phase / events (dashboard-level, shared)
@@ -899,7 +949,28 @@ export function Dashboard() {
 
       <FlipperStickyBar backendOnline={flipperBackendOnline} correlationWarning={false} />
 
-      {/* Main content — id for skip-to-content a11y link */}
+      {/* Mobile navigation trigger (below lg the sidebar rail is hidden) */}
+      <div className="lg:hidden max-w-[1600px] mx-auto px-4 pt-3">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 gap-2 w-full justify-start"
+          onClick={() => setNavOpen(true)}
+          aria-label={t("openNavigation")}
+          aria-expanded={navOpen}
+        >
+          <Menu className="h-4 w-4" aria-hidden="true" />
+          {/* Show the active section name so the button doubles as a
+              "you are here" indicator on mobile. */}
+          <span className="truncate text-muted-foreground">{activeTabLabel}</span>
+        </Button>
+      </div>
+
+      {/* Main content — id for skip-to-content a11y link.
+          iter 152: command-center layout — persistent sidebar rail (lg+)
+          + content column. The <Tabs> scope must wrap BOTH the sidebar
+          TabsList and the TabsContent panels (Radix requires the list
+          inside the same Root), so the grid lives inside <Tabs>. */}
       <main id="main-content" className="max-w-[1600px] mx-auto px-4 py-4" role="main">
         {!effectiveLeague ? (
           <div className="flex flex-col items-center justify-center py-32 text-muted-foreground" role="status">
@@ -916,6 +987,11 @@ export function Dashboard() {
               setCurrenciesPage(1);
             }}
           >
+            {/* iter 152: sidebar rail (lg+) — grouped vertical navigation */}
+            <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-6 lg:items-start">
+              <DashboardSidebar t={t} />
+
+              <div className="min-w-0">
             {/* P2-1 (iter 73, step 4a): toolbar JSX extracted to <DashboardToolbar /> */}
             <DashboardToolbar
               categoryFilter={categoryFilter}
@@ -1122,6 +1198,22 @@ export function Dashboard() {
                 />
               </ErrorBoundary>
             </TabsContent>
+              </div>{/* end content column (iter 152 grid) */}
+            </div>{/* end lg grid (sidebar + content) */}
+
+            {/* iter 152: mobile navigation Sheet — same grouped nav as the
+                desktop rail, wrapped in the Tabs scope so Radix marks the
+                active entry. Closing happens through onNavigate. */}
+            <Sheet open={navOpen} onOpenChange={setNavOpen}>
+              <SheetContent side="left" className="w-[280px] p-0 overflow-y-auto">
+                <SheetHeader className="px-4 pt-4 pb-2">
+                  <SheetTitle className="text-sm">{t("openNavigation")}</SheetTitle>
+                </SheetHeader>
+                <div className="px-2 pb-6">
+                  <DashboardSidebarMobile t={t} onNavigate={() => setNavOpen(false)} />
+                </div>
+              </SheetContent>
+            </Sheet>
           </Tabs>
         )}
       </main>

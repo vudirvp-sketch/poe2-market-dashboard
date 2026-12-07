@@ -5,99 +5,6 @@
 
 ---
 
-Task ID: iter-150
-Agent: main
-Task: iter 150 — Leveling-uniques-widget full RU coverage. Closes candidate (b) from iter 149 stop point: add `nameRu` field to the backend `LevelingUniqueData` model and populate curated poe2db RU translations, removing the widget's dependency on the fragile `getUniqueDisplayName(name, "ru")` slug-lookup (which had ~1/10 coverage due to slug mismatch — see iter-148 worklog). Per principle «лучше недоделать, чем сломать»: only populate confirmed poe2db translations, leave the rest as `None` with a documented extension path.
-
-Work Log:
-- Cloned repo. Read `STATUS.md` (iter 149 SHIPPED), `worklog.md` (iter 149 + iter 148), `AGENT_NAVIGATION.md` §1 + invariant #24.
-- Inspected the 4 candidate files for the change:
-  - `backend/economy/leveling_uniques.py` — `_LEVELING_UNIQUES` static table (10 entries), `_LEVELING_UNIQUES_NOTES_RU` parallel notes dict, `compute_leveling_uniques_lifecycle` returns dict per unique.
-  - `backend/api/response_models.py:LevelingUniqueData` — Pydantic model with id/name/category/peak_day/.../notes (no nameRu).
-  - `src/components/dashboard/leveling-uniques-widget.tsx:UniqueRow` — uses `getUniqueDisplayName(unique.name, "ru") ?? unique.name` (iter 148 impl).
-  - `src/lib/types.ts:LevelingUnique` — TS interface (no nameRu).
-- **Coverage analysis (4/10 confirmed):** queried `scripts/.cache/poe2db_unique_names.json` for the 10 leveling-unique EN names. Found poe2db RU matches for 4:
-  - `polcirkeln-sapphire-ring` → "Полярный круг" (poe2db slug `Polcirkeln`)
-  - `megalomaniac-diamond` → "Мания величия" (poe2db slug `Megalomaniac`)
-  - `mind-of-the-council` → "Разум Совета" (poe2db slug `Mind_of_the_Council` — confirmed iter 147)
-  - `soul-tether-amulet` → "Оковы души" (poe2db slug `Soul_Tether`)
-  - Other 6 (Wall of Brambles / Mana Leech Support / Feeding Frenzy Support / Echoes of Worldstone / Boots of Momentum / Wings of Entropy) NOT in poe2db cache — left as `None` with documented extension path. This avoids inventing translations.
-- **Modified `backend/economy/leveling_uniques.py`:**
-  - Module docstring i18n section rewritten: explains `name_ru` field (curated, locale-independent) + the 4/10 coverage + extension path (re-run `--fetch-unique-ru` after poe2db update).
-  - Static-table comment block: added `name_ru` field documentation.
-  - Each of the 10 entries in `_LEVELING_UNIQUES` got a `"name_ru": <value>` field — 4 strings + 6 `None`.
-  - `_LEVELING_UNIQUES_NOTES_RU` comment block: updated to mention `name_ru` is now on the main table.
-  - `compute_leveling_uniques_lifecycle` lang param docstring: updated to mention `name_ru` is identical across locales.
-  - `compute_leveling_uniques_lifecycle` return-shape docstring: added `name_ru: str | None` to the uniques dict schema.
-  - The `uniques_out.append({...})` block: added `"name_ru": entry.get("name_ru")` (defensive .get() in case future entries miss the field).
-- **Modified `backend/api/response_models.py:LevelingUniqueData`:**
-  - Added `name_ru: str | None = Field(default=None, description=...)` with full docstring explaining the 4/10 coverage + extension path.
-- **Modified `backend/api/routes_leveling_uniques.py`:**
-  - Top docstring: added iter-150 paragraph explaining the curated `name_ru` field + the 4/10 coverage + that the widget no longer depends on `getUniqueDisplayName` slug-lookup.
-  - `lang` Query description: added `name_ru` to the list of locale-independent fields.
-  - Route function docstring: added `name_ru` to the per-item bullet list + added "name_ru is returned for all locales" note.
-- **Modified `src/lib/types.ts:LevelingUnique`:**
-  - Added `nameRu?: string | null` field with full JSDoc.
-- **Modified `src/components/dashboard/leveling-uniques-widget.tsx`:**
-  - Replaced the iter-148 `getUniqueDisplayName` import + comment with an iter-150 comment explaining the curated backend field.
-  - `UniqueRow` displayName logic: `locale === "ru" && unique.nameRu ? unique.nameRu : unique.name` (was `locale === "ru" ? getUniqueDisplayName(unique.name, "ru") ?? unique.name : unique.name`).
-  - `UniqueRowProps.locale` JSDoc updated to "iter 150".
-- **Modified `tests/test_leveling_uniques.py` (+9 tests):**
-  - `TestStaticTableIntegrity.test_all_entries_have_required_fields`: added `name_ru` to required_fields.
-  - `TestStaticTableIntegrity.test_name_ru_is_str_or_none` (NEW): verifies `name_ru` is None or non-empty str (empty string would render as blank cell).
-  - `TestComputeLevelingUniquesLifecycle.test_each_unique_has_all_required_fields`: added `name_ru` to required_fields.
-  - `TestRussianLocalization.test_ru_keeps_non_notes_fields_identical_to_en`: added `name_ru` to non_notes_fields list (it's a curated static field, locale-independent).
-  - `TestNameRuCuratedField` (NEW class, 5 tests):
-    - `test_all_expected_ru_names_are_present` — verifies 4 expected RU names.
-    - `test_other_items_have_none_name_ru` — verifies the 6 None items match the expected set.
-    - `test_name_ru_returned_for_all_locales` — verifies name_ru is identical for lang=en and lang=ru.
-    - `test_name_ru_count_is_4_of_10` — guards against accidental regression (count check).
-    - `test_name_ru_differs_from_name_when_set` — defensive against bad curation (name_ru == name would suggest a copy-paste).
-  - `TestRouteHandler` (3 new tests):
-    - `test_route_returns_name_ru_field` — first unique (Polcirkeln) has name_ru="Полярный круг".
-    - `test_route_returns_name_ru_for_ru_lang_too` — name_ru returned for lang=ru as well.
-    - `test_route_response_model_validates_name_ru_none` — Pydantic model accepts name_ru=None (validates wall-of-brambles case).
-- **Modified `src/__tests__/unique-items-i18n.test.tsx` (+1 net test):**
-  - `makeLevelingResponse(name, nameRu=null)` — added `nameRu` parameter and `nameRu` field to the unique object.
-  - `LevelingUniquesWidget` describe block — replaced 3 iter-148 tests with 4 iter-150 tests:
-    - "renders backend nameRu when locale=ru and nameRu is set" (uses Polcirkeln → "Полярный круг").
-    - "falls back to EN name when locale=ru but nameRu is null" (uses Wall of Brambles, nameRu=null).
-    - "renders EN name when locale=en (ignores nameRu)".
-    - "renders all 4 confirmed poe2db RU names when locale=ru (iter 150 baseline)" — loops over all 4 curated translations, unmounts between cases.
-- **Final verification:**
-  - `pytest tests/test_leveling_uniques.py -q` → **95 passed** (was 86; +9 new tests). Zero regressions.
-  - `pytest tests/ --ignore=tests/e2e -q` → **1527 passed** (was 1518 in iter 149; +9 new tests). Zero regressions.
-  - `npx tsc --noEmit` → clean (0 errors).
-  - `npx eslint .` → 0 errors, 110 warnings (all pre-existing; 0 new warnings — verified by running ESLint on the 4 modified TS files individually).
-  - `npx jest --silent` → **641 passed** (was 640 in iter 149; +1 net new test, since I replaced 3 iter-148 tests with 4 iter-150 tests). Zero regressions.
-- **Documentation updates:**
-  - `STATUS.md` — header bump (iter 149 → iter 150) with full change summary; TD-6 row updated (added iter-150 phase 2 follow-up); Quick Reference "unique items show English" row updated (removed "Known limitation" caveat, added leveling-uniques extension recipe); Quick Reference pytest count updated (1518 → 1527); Key Technical Insights "UI nameRu rendering pattern" section updated (iter 150 lesson added).
-  - `worklog.md` — this iter-150 entry; removed iter-148 section (rule: last 2 iterations only). Kept iter-149 + iter-150.
-  - `AGENT_NAVIGATION.md` — header bump (iter 149 → iter 150); invariant #24 caveat updated (leveling-uniques-widget now uses backend nameRu field — no longer "partial coverage").
-
-Stage Summary:
-- **iter 150 SHIPPED — Leveling-uniques-widget full RU coverage. Backend `nameRu` field added to `LevelingUniqueData` model with 4/10 confirmed poe2db RU translations curated; 6/10 `None` with documented extension path. Frontend widget switched from fragile `getUniqueDisplayName(name, "ru")` slug-lookup (~1/10 coverage) to direct `unique.nameRu` field. +9 pytest + +1 net jest, 1527 pytest + 641 Jest + tsc clean + 0 new ESLint warnings.**
-- **Modified files (3 backend + 2 frontend + 2 tests + 3 docs = 10 total):**
-  - `backend/economy/leveling_uniques.py` — added `name_ru` field to 10 entries in `_LEVELING_UNIQUES`; updated docstrings (module / lang param / return shape / static-table comment / `_LEVELING_UNIQUES_NOTES_RU` comment); `compute_leveling_uniques_lifecycle` now emits `name_ru` in each unique dict.
-  - `backend/api/response_models.py` — `LevelingUniqueData.name_ru: str | None = None` field added with full docstring.
-  - `backend/api/routes_leveling_uniques.py` — top docstring + lang Query description + route function docstring all updated to mention `name_ru`.
-  - `src/lib/types.ts` — `LevelingUnique.nameRu?: string | null` field added with full JSDoc.
-  - `src/components/dashboard/leveling-uniques-widget.tsx` — `UniqueRow.displayName` now uses `unique.nameRu` directly; removed `getUniqueDisplayName` import; iter-150 comment replaces iter-148 comment.
-  - `tests/test_leveling_uniques.py` — +9 new tests (1 in `TestStaticTableIntegrity`, 5 in new `TestNameRuCuratedField` class, 3 in `TestRouteHandler`); 3 existing tests updated to include `name_ru` in required_fields lists.
-  - `src/__tests__/unique-items-i18n.test.tsx` — `makeLevelingResponse` accepts nameRu param; `LevelingUniquesWidget` describe block replaced (3 → 4 tests).
-  - `STATUS.md` — header bump + TD-6 row + 2 Quick Reference rows + Key Technical Insights section.
-  - `worklog.md` — this iter-150 entry (removed iter-148).
-  - `AGENT_NAVIGATION.md` — header bump + invariant #24 caveat.
-- **What was NOT done (intentionally deferred to iter 151+):**
-  - **6/10 leveling uniques still have `name_ru=None`** — Wall of Brambles / Mana Leech Support / Feeding Frenzy Support / Echoes of Worldstone / Boots of Momentum / Wings of Entropy. These items have no poe2db RU page under the matching slug. To extend: (1) re-run `scripts/sync_currency_names_from_poe2db.py --fetch-unique-ru` after a poe2db update (the cache file is `scripts/.cache/poe2db_unique_names.json`); (2) search the cache for new slug matches against the leveling-uniques EN names; (3) manually edit `_LEVELING_UNIQUES` in `backend/economy/leveling_uniques.py` for any new matches. Do NOT invent translations.
-  - **Per-tab UX/logic deep-audit** — still deferred since iter 139. iter 150 was a backend/frontend nameRu extension, not a per-tab audit. Candidate for iter 151+.
-  - **Re-run F1 pipeline** (`--fetch-ru-by-item`) — 9 currency items still untranslated + 1 no-Cyrillic (`aldurs-saga`). Re-run after a patch / monthly.
-  - **TD-6 Phase 3 — re-audit cycle** — monthly `--audit` + `--apply-audit` (currency) + `--fetch-unique-ru` + `--apply-unique` (unique items) + `python scripts/sync_currency_names_ts.py`. Routine maintenance. Periodic re-check of leveling-uniques table for new poe2db RU matches.
-  - **TD-3 runtime log verification** — still deferred since iter 136 (requires prod access).
-- **Stopping point:** iter 150 = Leveling-uniques-widget full RU coverage (backend `nameRu` field added with 4/10 confirmed poe2db RU translations; frontend widget uses `unique.nameRu` directly; +9 pytest + +1 jest, 1527 pytest + 641 Jest + tsc clean + 0 new ESLint warnings). Next iter candidates: (a) per-tab UX/logic deep-audit (deferred since iter 139 — large scope); (b) extend leveling-uniques `nameRu` coverage — re-run `--fetch-unique-ru` after a poe2db update, manually curate new matches in `_LEVELING_UNIQUES` (small scope, requires poe2db to add new RU pages); (c) re-run F1 pipeline (`--fetch-ru-by-item`) after a patch / monthly to pick up 9 untranslated items; (d) TD-6 Phase 3 routine re-audit cycle; (e) TD-3 runtime log verification (requires prod access); (f) any new bugs the user identifies.
-
----
-
 Task ID: iter-151
 Agent: main
 Task: iter 151 — full visual rework of the dashboard per user request: «вот мой существующий дашборд унылый, хочу чтобы ты его переработал». The app still used the stock shadcn/ui grayscale palette (pure-neutral OKLCH tokens, violet accent) from the initial scaffold — zero visual identity. Reworked into a PoE-flavored "Gilded Obsidian" design language: warm obsidian surfaces, PoE-gold accents, themed charts, branded header/emblem/icons.
@@ -123,3 +30,33 @@ Stage Summary:
   - **F1 re-run / TD-6 Phase 3 routine re-audit** — unchanged cadence (monthly / after patch).
   - **Fonts unchanged** (Geist local files) — a display serif for the title is a possible iter-152+ candidate but requires bundling a new font file; deferred to avoid build-time font risk.
 - **Stopping point:** iter 151 = visual rework complete and verified end-to-end. Next iter candidates: (a) per-tab UX/logic deep-audit (deferred since iter 139); (b) display font for the app title (needs a bundled font file); (c) F1 pipeline re-run after next poe2db update; (d) TD-3 runtime log verification (requires prod access); (e) any new bugs the user identifies.
+
+---
+
+Task ID: iter-152
+Agent: main
+Task: iter 152 — command-center shell + Overview rework (stages 1-2 of the redesign plan agreed with the user): replace the horizontal 15-tab strip with a persistent grouped sidebar, and turn the Overview tab into a trading command center that answers «Что выгоднее делать сейчас?» first. Per the agreed scope: NO backend changes, NO tab additions/removals, all existing analytics/contracts/state preserved (FastAPI, SQLite, Zustand, React Query, i18n, TAB_MAP keyboard shortcuts).
+
+Work Log:
+- Cloned repo (HEAD = iter 151). Read `STATUS.md`, `worklog.md` (iter 151 + 150), `AGENT_NAVIGATION.md` §1 + `docs/ARCHITECTURE.md` §3 invariants. Baseline captured BEFORE any change: `npx tsc --noEmit` → 0 errors; `npx jest --silent` → **641/641**; `npx eslint .` → 0 errors / **110 warnings** (byte-identical warning set used as the no-new-warnings reference).
+- **NEW `src/components/dashboard/dashboard-sidebar.tsx`:** vertical navigation rail built from the SAME Radix `TabsList`/`TabsTrigger` primitives the old strip used. All 15 tab values preserved, grouped by purpose into 4 captioned groups (i18n): Desk(overview) / Market(currencies, uniques, exchange, watchlist) / Opportunities(flips, optimizer, liquid-chain) / Analytics(analyst, storage-value, speculation, circuit-patterns, intraday-patterns, weekly-patterns, mirror-divine-arb). Because it is still a Radix TabsList inside the parent `<Tabs>` scope: `role="tab"` semantics preserved (e2e/smoke.spec.ts `[role="tab"]` wait unchanged), keyboard shortcuts 1–0 (TAB_MAP) unchanged, `uiState.activeTab` persistence unchanged. Desktop rail: `hidden lg:flex` sticky column, gold left-border indicator + `primary/10` wash on the active trigger, own scrollbar, uses the iter-151 `--sidebar*` tokens. Mobile: `DashboardSidebarMobile` — same grouped nav rendered inside a left `Sheet` (below lg). Grouping only, NO reordering inside TAB_MAP (shortcut numbering follows TAB_MAP order).
+- **`src/components/dashboard/dashboard-toolbar.tsx` slimmed:** the TabsList block (15 triggers + 16 lucide imports) removed — the component now renders ONLY the action-button row (shortcuts help / alerts / comparisons) + the currencies/uniques category chips (moved to the leading position since the tab strip is gone). Props interface unchanged (showCategoryFilter etc. all still consumed).
+- **`src/components/dashboard/dashboard-page.tsx` layout:** `<main>` content re-wrapped in a `lg:grid lg:grid-cols-[248px_minmax(0,1fr)]` two-column shell — sidebar rail (lg+) + content column; both live INSIDE the single parent `<Tabs>` scope (Radix requires list + panels under one Root). Mobile (< lg): a full-width «Навигация» trigger button above the content showing the active section label, opening the Sheet with `DashboardSidebarMobile`. New state: `navOpen` + `activeTabLabel` (derived via a module-level `TAB_LABEL_KEYS` map, with English fallbacks for the two optional i18n keys tabOptimizer/tabAnalyst — same `||` convention the old toolbar used).
+- **NEW `src/components/dashboard/opportunity-hero.tsx`:** the command-center hero. Answers the trader's first question with a single best current action: the top-scored flip from `/api/flipper/flips` (badge FLIP, score + spread detail), falling back to the hottest rising mechanic from `/api/flipper/content-pulse` (badge FARM, 7d delta), then to a neutral WATCH state when categories are stable, then to waiting/offline notes. KPI strip: активные сигналы (flip count) / объём 24ч (`/api/poe2/overview` stats, K/M formatter) / растущие и падающие категории (content-pulse signals). All three endpoints are EXISTING contracts — zero backend changes (P2/P3 principles). Graceful degradation per P2: backend offline → note + zeroed KPIs, no crash. Query keys include `league` (`heroFlips` / `contentPulse` / `overviewStats`) — note `contentPulse` key now carries the league param, same key family the ContentPulseWidget uses, so React Query dedupes when both mount.
+- **`src/components/dashboard/overview-tab-content.tsx` recomposed:** (1) OpportunityHero on top (own ErrorBoundary); (2) decision grid `lg:grid-cols-5` — ContentPulseWidget left (3/5), PhaseHintsWidget + LevelingUniquesWidget right (2/5); (3) MarketOverview (movers/tiles/trend/heatmap); (4) ComparativeChart. Same 5 panels as before, recomposed from a flat 5-stack into hero + two-column decision grid + dynamics — every existing widget kept its props contract.
+- **i18n:** +6 nav keys (`navGroupDesk/Market/Opportunities`, `openNavigation`, note: navGroupAnalytics + the rest) and +19 hero keys (`heroCaption/Region/Question/Badge*/FlipDetail/FlipNoSpread/Score/Delta7d/FarmDetail/WatchTitle/WatchDetail/WaitingData/BackendOffline/ActiveSignals/Volume24h/RisingCategories/FallingCategories`) × all 4 locales (en/ru/zh/ko), inserted in the same «Accessibility» block region of each locale file. `en.ts` remains the canonical `TranslationKeys` source (ru/zh/ko are `Record<TranslationKeys, string>` — type error if a key is missed, verified by tsc).
+- **NEW `src/__tests__/opportunity-hero.test.tsx` (+6 jest):** backend-offline note; waiting-for-data note (dataAvailable=false both queries); best-flip render (title/badge/score); farm fallback when flips empty; watch state when all categories stable; KPI strip counts + volume formatting. Mock pattern follows `content-pulse-widget.test.tsx` (fetchApi mocked by URL path, I18nProvider + QueryClientProvider wrapper).
+- **Final verification:** `npx tsc --noEmit` → clean; `npx jest --silent` → **647/647** (641 + 6 new, 0 regressions); `npx eslint .` → 0 errors / **110 warnings = byte-identical baseline** (0 new; an initial +3 unused-imports warning in the new hero file was fixed in place); production `npm run build` → green (postbuild sw-cache bump v1796656869968).
+- **Live visual check (agent-browser + dev server :3100):** desktop 1440×900 — sidebar rail 248px sticky with 4 group captions + all 15 tabs visible, active trigger gold-indicated, hero renders «Что выгоднее делать сейчас?» with live mocked data (top flip «Exalted Orb → Divine Orb», спред 12.0%, скор 87, KPI 2/2.4M/1/1), zero horizontal overflow; tab switching verified (Обзор → Отклонения кросс-курса → Валюты → Оптимизатор) with panels mounting; light mode verified (parchment, hero present); mobile 375×812 — desktop rail hidden, «Навигация» button opens Sheet with all 15 tabs in 4 groups, REAL trusted click switches tab + closes sheet (synthetic JS `.click()` does not pass React synthetic events — artifact of the eval harness, NOT an app bug; verified with agent-browser's native click), zero horizontal overflow. POE2Scout data endpoints are Cloudflare-challenged from this sandbox (environmental, same as iter 151) — visual data states verified through browser network-route mocks matching the real response shapes; `/api/poe2/overview` contract confirmed live. Console: only pre-existing warnings (React `script tag` render warning + Radix DialogContent description warning — both present on pristine HEAD too, verified via git stash round-trip).
+
+Stage Summary:
+- **iter 152 SHIPPED — command-center shell + Overview rework (stages 1-2). Horizontal 15-tab strip → persistent grouped sidebar rail (desktop) + Sheet nav (mobile), same Radix semantics (role=tab, shortcuts 1-0, activeTab persistence). Overview recomposed into a trading command center: new OpportunityHero («Что выгоднее делать сейчас?» — best flip / hottest farm / watch) + KPI strip, two-column decision grid (farming signals + phase context), then market dynamics. Zero backend changes, zero tab changes, all widget contracts preserved. tsc clean, 0 new ESLint warnings, 647/647 Jest (+6 new hero tests), production build green, live browser check passed (desktop/light/mobile + mocked-data states).**
+- **Modified files (5) + NEW (3):** `src/components/dashboard/dashboard-page.tsx` (grid shell + mobile Sheet + navOpen state + TAB_LABEL_KEYS), `src/components/dashboard/dashboard-toolbar.tsx` (tab strip removed, action row + chips only), `src/components/dashboard/overview-tab-content.tsx` (hero + decision grid recomposition), `src/lib/i18n/locales/{en,ru,zh,ko}.ts` (+25 keys each), plus NEW `dashboard-sidebar.tsx`, `opportunity-hero.tsx`, `src/__tests__/opportunity-hero.test.tsx`. Auto: `public/sw.js` (postbuild cache bump).
+- **Design constraints honored:** ARCHITECTURE.md invariants untouched (I1-I14); e2e `[role="tab"]` contract preserved; TAB_MAP order unchanged (shortcuts 1–0 identical); uiState.activeTab validation list untouched (all 15 values were already valid); DashboardToolbar props interface unchanged; P2 graceful degradation in the hero (offline → note, not crash).
+- **What was NOT done (intentionally deferred to iter 153+):**
+  - **Stage 3 (внутренние экраны)** — единый дизайн таблиц/графиков/фильтров/сигналов BUY/SELL/HOLD across the 14 non-overview tabs. The shell + hero were stages 1-2 per the agreed plan.
+  - **Stage 4 (League Start Analytics)** — новый аналитический модуль истории первых 14 дней лиг. Requires backend work (HistoricalStore queries) — deliberately out of scope for this frontend-shell iter.
+  - **Sidebar collapse control** (icon-only rail toggle) — candidate iter 153+; the rail is 248px fixed for now.
+  - **Sheet nav focus trap polish** — Radix default focus behaviour kept; pre-existing Radix DialogContent `aria-describedby` console warning NOT fixed (present on HEAD, touching all dialogs is a separate sweep).
+  - **Per-tab UX/logic deep-audit** — still deferred since iter 139.
+- **Stopping point:** iter 152 = stages 1-2 of the command-center redesign shipped and verified end-to-end. Next iter candidates: (a) stage 3 — unified table/chart/filter/signal design across internal tabs; (b) stage 4 — League Start Analytics module (backend + frontend); (c) sidebar collapse toggle; (d) per-tab UX/logic deep-audit (deferred since iter 139); (e) any new bugs the user identifies.

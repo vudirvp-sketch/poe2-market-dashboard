@@ -812,6 +812,34 @@ const en = {
   forecastRecPositive: "positive",
   forecastRecNegative: "negative",
 
+  // ---- Navigation groups (iter 152 sidebar) ----
+  navGroupDesk: "Desk",
+  navGroupMarket: "Market",
+  navGroupOpportunities: "Opportunities",
+  navGroupAnalytics: "Analytics",
+  openNavigation: "Navigation",
+
+  // ---- Opportunity hero (iter 152 command center) ----
+  heroCaption: "Top opportunity",
+  heroRegion: "Current best opportunity",
+  heroQuestion: "What is worth doing right now?",
+  heroBadgeFlip: "FLIP",
+  heroBadgeFarm: "FARM",
+  heroBadgeWatch: "WATCH",
+  heroFlipDetail: "Best scored flip — spread {0}%. Open the Flips tab for the full breakdown.",
+  heroFlipNoSpread: "Best scored flip. Open the Flips tab for the full breakdown.",
+  heroScore: "Score",
+  heroDelta7d: "Δ 7d",
+  heroFarmDetail: "Demand is rising ({0} over 7 days) — farm this mechanic now.",
+  heroWatchTitle: "Watch the market",
+  heroWatchDetail: "No strong signals today — categories are stable. Check back after the next snapshot.",
+  heroWaitingData: "Waiting for data…",
+  heroBackendOffline: "Analytics backend offline — market data still live.",
+  heroActiveSignals: "Active signals",
+  heroVolume24h: "Volume 24h",
+  heroRisingCategories: "Rising categories",
+  heroFallingCategories: "Falling categories",
+
   // ---- Accessibility: aria-label i18n keys ----
   ariaDashboardSections: "Dashboard sections",
   ariaCategoryFilter: "Category filter",
