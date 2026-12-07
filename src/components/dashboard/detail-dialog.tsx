@@ -361,19 +361,19 @@ export function DetailDialog({
                           >
                             <stop
                               offset="5%"
-                              stopColor="#8b5cf6"
+                              stopColor="#d9b25f"
                               stopOpacity={0.3}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#8b5cf6"
+                              stopColor="#d9b25f"
                               stopOpacity={0}
                             />
                           </linearGradient>
                         </defs>
                         <CartesianGrid
                           strokeDasharray="3 3"
-                          stroke="hsl(var(--border))"
+                          stroke="var(--border)"
                         />
                         <XAxis
                           dataKey="timestamp"
@@ -388,8 +388,8 @@ export function DetailDialog({
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "hsl(var(--card))",
-                            border: "1px solid hsl(var(--border))",
+                            backgroundColor: "var(--card)",
+                            border: "1px solid var(--border)",
                             borderRadius: "8px",
                             fontSize: "12px",
                           }}
@@ -401,7 +401,7 @@ export function DetailDialog({
                         <Area
                           type="monotone"
                           dataKey="relativePrice"
-                          stroke="#8b5cf6"
+                          stroke="#d9b25f"
                           fill="url(#priceGrad)"
                           strokeWidth={2}
                           isAnimationActive={!reducedMotion}
@@ -436,8 +436,8 @@ export function DetailDialog({
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "hsl(var(--card))",
-                            border: "1px solid hsl(var(--border))",
+                            backgroundColor: "var(--card)",
+                            border: "1px solid var(--border)",
                             borderRadius: "8px",
                             fontSize: "12px",
                           }}
@@ -448,7 +448,7 @@ export function DetailDialog({
                         />
                         <Bar
                           dataKey="volume"
-                          fill="#6366f1"
+                          fill="#4fb8a8"
                           radius={[2, 2, 0, 0]}
                           isAnimationActive={!reducedMotion}
                         />

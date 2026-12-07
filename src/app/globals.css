@@ -43,77 +43,93 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ============================================================================
+ * Gilded Obsidian theme (iter 151 redesign)
+ *
+ * Design language: Path of Exile 2 UI — dark stone surfaces with a warm gold
+ * accent. Previously the dashboard used the stock shadcn/ui grayscale palette
+ * (pure neutral oklch, no hue), which read as flat/"dull". The tokens below
+ * keep every variable NAME identical (so no component or test changes are
+ * required) but shift every surface toward warm obsidian and every accent
+ * toward PoE gold.
+ *
+ * Contrast notes (WCAG 2.1 AA kept):
+ *  - dark: muted-foreground L .68 on card L .205 → ≥ 4.5:1 for small text
+ *  - light: muted-foreground L .45 on card L .985 → ≥ 4.5:1 for small text
+ *  - light: primary L .55 with primary-foreground L .985 → ≥ 4.5:1
+ * ==========================================================================*/
+
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  /* WCAG 2.1 AA fix: oklch(0.55) on white gives >=4.5:1 contrast for small text
-     Previously oklch(0.65) gave only ~3.0:1 which fails AA for normal text */
-  --muted-foreground: oklch(0.55 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Light mode: aged parchment + ink */
+  --background: oklch(0.965 0.006 85);
+  --foreground: oklch(0.26 0.015 75);
+  --card: oklch(0.985 0.003 85);
+  --card-foreground: oklch(0.26 0.015 75);
+  --popover: oklch(0.98 0.004 85);
+  --popover-foreground: oklch(0.26 0.015 75);
+  --primary: oklch(0.55 0.095 80);
+  --primary-foreground: oklch(0.985 0.005 85);
+  --secondary: oklch(0.93 0.01 85);
+  --secondary-foreground: oklch(0.3 0.02 75);
+  --muted: oklch(0.93 0.008 85);
+  --muted-foreground: oklch(0.45 0.025 78);
+  --accent: oklch(0.91 0.025 85);
+  --accent-foreground: oklch(0.26 0.015 75);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.35 0.04 80 / 14%);
+  --input: oklch(0.35 0.04 80 / 20%);
+  --ring: oklch(0.55 0.095 80 / 60%);
+  /* Chart palette: gold, teal, crimson, violet, ember */
+  --chart-1: oklch(0.62 0.11 85);
+  --chart-2: oklch(0.55 0.1 190);
+  --chart-3: oklch(0.55 0.19 25);
+  --chart-4: oklch(0.52 0.16 300);
+  --chart-5: oklch(0.62 0.15 55);
+  --sidebar: oklch(0.955 0.008 85);
+  --sidebar-foreground: oklch(0.26 0.015 75);
+  --sidebar-primary: oklch(0.55 0.095 80);
+  --sidebar-primary-foreground: oklch(0.985 0.005 85);
+  --sidebar-accent: oklch(0.91 0.025 85);
+  --sidebar-accent-foreground: oklch(0.26 0.015 75);
+  --sidebar-border: oklch(0.35 0.04 80 / 14%);
+  --sidebar-ring: oklch(0.55 0.095 80 / 60%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  /* WCAG 2.1 AA fix: oklch(0.65) on oklch(0.145) dark bg gives >=4.5:1
-     Previously oklch(0.708) gave ~4.5:1 borderline; using 0.65 for safety margin */
-  --muted-foreground: oklch(0.65 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Dark mode: warm obsidian + PoE gold (default — see providers.tsx) */
+  --background: oklch(0.165 0.006 75);
+  --foreground: oklch(0.92 0.012 85);
+  --card: oklch(0.205 0.008 78);
+  --card-foreground: oklch(0.92 0.012 85);
+  --popover: oklch(0.23 0.01 78);
+  --popover-foreground: oklch(0.92 0.012 85);
+  --primary: oklch(0.82 0.125 85);
+  --primary-foreground: oklch(0.24 0.05 80);
+  --secondary: oklch(0.26 0.012 80);
+  --secondary-foreground: oklch(0.92 0.012 85);
+  --muted: oklch(0.25 0.01 78);
+  --muted-foreground: oklch(0.68 0.02 80);
+  --accent: oklch(0.29 0.03 85);
+  --accent-foreground: oklch(0.93 0.015 85);
+  --destructive: oklch(0.6 0.21 25);
+  --border: oklch(0.8 0.07 85 / 13%);
+  --input: oklch(0.8 0.07 85 / 18%);
+  --ring: oklch(0.82 0.125 85 / 55%);
+  /* Chart palette: gold, teal, crimson, violet, ember (bright on obsidian) */
+  --chart-1: oklch(0.82 0.125 85);
+  --chart-2: oklch(0.72 0.12 190);
+  --chart-3: oklch(0.65 0.19 25);
+  --chart-4: oklch(0.7 0.14 300);
+  --chart-5: oklch(0.75 0.15 60);
+  --sidebar: oklch(0.205 0.008 78);
+  --sidebar-foreground: oklch(0.92 0.012 85);
+  --sidebar-primary: oklch(0.82 0.125 85);
+  --sidebar-primary-foreground: oklch(0.24 0.05 80);
+  --sidebar-accent: oklch(0.29 0.03 85);
+  --sidebar-accent-foreground: oklch(0.92 0.012 85);
+  --sidebar-border: oklch(0.8 0.07 85 / 13%);
+  --sidebar-ring: oklch(0.82 0.125 85 / 55%);
 }
 
 @layer base {
@@ -125,8 +141,131 @@
   }
   body {
     @apply bg-background text-foreground;
+
+    /* --- Gilded Obsidian atmosphere ---------------------------------------
+     * Layered warm torchlight: a faint gold glow at the top edge and a subtle
+     * vignette at the bottom. Uses background-attachment: fixed so the light
+     * stays anchored to the viewport while tables scroll. Light mode gets a
+     * much softer, paper-like wash (see the :not(.dark) body rule below). */
+    background-attachment: fixed;
+    background-image:
+      radial-gradient(
+        ellipse 120% 55% at 50% -12%,
+        oklch(0.82 0.12 85 / 0.06),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 100% 45% at 50% 112%,
+        oklch(0.5 0.04 75 / 0.05),
+        transparent 65%
+      );
   }
 }
+:not(.dark) body {
+  background-image:
+    radial-gradient(
+      ellipse 120% 55% at 50% -12%,
+      oklch(0.55 0.095 80 / 0.045),
+      transparent 60%
+    );
+}
+
+/* Gold text selection (both themes use the gold-on-ink pairing) */
+::selection {
+  background-color: oklch(0.82 0.125 85);
+  color: oklch(0.2 0.04 80);
+}
+
+/* Slim warm scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.45 0.05 85 / 45%) transparent;
+}
+.dark * {
+  scrollbar-color: oklch(0.72 0.1 85 / 30%) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: oklch(0.45 0.05 85 / 40%);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background-color: oklch(0.72 0.1 85 / 28%);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(0.6 0.1 85 / 70%);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(0.82 0.125 85 / 55%);
+}
+
+/* Card polish: a gentle gold hairline + lift on hover. Implemented on the
+ * data-slot attribute so every Card in the app inherits it without any
+ * per-component changes. */
+[data-slot="card"] {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+[data-slot="card"]:hover {
+  border-color: oklch(0.8 0.07 85 / 24%);
+  box-shadow: 0 2px 12px oklch(0.5 0.06 80 / 10%);
+}
+
+/* Active tab: gold underline instead of a flat gray pill background */
+[data-slot="tabs-trigger"][data-state="active"] {
+  box-shadow: inset 0 -2px 0 0 oklch(0.82 0.125 85 / 75%);
+}
+:not(.dark) [data-slot="tabs-trigger"][data-state="active"] {
+  box-shadow: inset 0 -2px 0 0 oklch(0.55 0.095 80 / 80%);
+}
+
+/* ============================================================================
+ * Recharts global theming (iter 151)
+ *
+ * Bug being fixed: every chart passed `hsl(var(--border))` / `hsl(var(--card))`
+ * into recharts props, but this project's tokens are OKLCH values —
+ * `hsl(oklch(...))` is invalid CSS, so recharts silently fell back to its
+ * DEFAULT WHITE tooltip and near-invisible grid lines. In dark mode the
+ * tooltips were jarring white boxes.
+ *
+ * Fix: the components now pass `var(--card)` / `var(--border)` directly
+ * (valid CSS, resolves from the OKLCH tokens), and the rules below override
+ * recharts' own hardcoded defaults (white tooltip background, #ccc grid) for
+ * ALL charts from one place. CSS rules beat presentation attributes, and
+ * `!important` beats recharts' inline styles.
+ * ==========================================================================*/
+.recharts-cartesian-grid line,
+.recharts-cartesian-grid-vertical line,
+.recharts-cartesian-grid-horizontal line {
+  stroke: var(--border);
+}
+.recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 16px oklch(0 0 0 / 30%) !important;
+  color: var(--popover-foreground) !important;
+}
+.recharts-default-tooltip .recharts-tooltip-label {
+  color: var(--muted-foreground) !important;
+}
+/* Chart axis tick text uses fill attributes — override with CSS */
+.recharts-cartesian-axis text,
+.recharts-polar-angle-axis text,
+.recharts-yAxis text,
+.recharts-xAxis text {
+  fill: var(--muted-foreground);
+}
+/* End recharts theming */
 
 /* Reduce motion for users with vestibular disorders (WCAG 2.1) */
 @media (prefers-reduced-motion: reduce) {
@@ -138,33 +277,34 @@
   }
 }
 
-/* §2.4: Volume color indication for Exchange table rows */
+/* §2.4: Volume color indication for Exchange table rows
+ * Retuned from blue to PoE gold (iter 151) to match the theme */
 .volume-indicator-row {
-  background-color: rgba(59, 130, 246, calc(var(--vol-opacity, 0) * 0.08));
+  background-color: rgba(212, 169, 78, calc(var(--vol-opacity, 0) * 0.08));
 }
 .dark .volume-indicator-row {
-  background-color: rgba(96, 165, 250, calc(var(--vol-opacity, 0) * 0.12));
+  background-color: rgba(220, 183, 101, calc(var(--vol-opacity, 0) * 0.12));
 }
 /* Keep hover visible on top of volume indication */
 .volume-indicator-row:hover {
-  background-color: rgba(59, 130, 246, calc(var(--vol-opacity, 0) * 0.08 + 0.04));
+  background-color: rgba(212, 169, 78, calc(var(--vol-opacity, 0) * 0.08 + 0.04));
 }
 .dark .volume-indicator-row:hover {
-  background-color: rgba(96, 165, 250, calc(var(--vol-opacity, 0) * 0.12 + 0.06));
+  background-color: rgba(220, 183, 101, calc(var(--vol-opacity, 0) * 0.12 + 0.06));
 }
 
 /* §2.4: Volume color indication for Exchange pair cards (left border) */
 .volume-indicator-card {
-  border-left: 3px solid rgba(59, 130, 246, calc(var(--vol-opacity, 0) * 0.8));
+  border-left: 3px solid rgba(212, 169, 78, calc(var(--vol-opacity, 0) * 0.8));
 }
 .dark .volume-indicator-card {
-  border-left: 3px solid rgba(96, 165, 250, calc(var(--vol-opacity, 0) * 0.8));
+  border-left: 3px solid rgba(220, 183, 101, calc(var(--vol-opacity, 0) * 0.8));
 }
 
 /* §3.1: WCAG 2.1 AA — Focus indicators for keyboard navigation */
 @layer base {
   *:focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -204,22 +344,23 @@
   gap: 4px !important;
 }
 
-/* §3.5: Search result highlight — brief pulse animation when item is scrolled to */
+/* §3.5: Search result highlight — brief pulse animation when item is scrolled to
+ * Retuned from indigo to PoE gold (iter 151) */
 @keyframes search-highlight-pulse {
-  0% { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.8); }
-  50% { box-shadow: 0 0 8px 4px rgba(99, 102, 241, 0.4); }
-  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+  0% { box-shadow: 0 0 0 2px rgba(212, 169, 78, 0.85); }
+  50% { box-shadow: 0 0 8px 4px rgba(212, 169, 78, 0.4); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 169, 78, 0); }
 }
 
 .search-highlight {
   animation: search-highlight-pulse 2s ease-out;
-  outline: 2px solid rgba(99, 102, 241, 0.6);
+  outline: 2px solid rgba(212, 169, 78, 0.65);
   outline-offset: 2px;
   transition: outline-color 0.3s;
 }
 
 /* For table rows */
 tr.search-highlight {
-  background-color: rgba(99, 102, 241, 0.08) !important;
+  background-color: rgba(212, 169, 78, 0.1) !important;
   outline: none;
 }

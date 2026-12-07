@@ -401,7 +401,7 @@ export function PairDetailDialog({
                         <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis
                       dataKey="timestamp"
                       tick={{ fontSize: 10 }}
@@ -412,8 +412,8 @@ export function PairDetailDialog({
                     <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => fmt(v, 2)} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "var(--card)",
+                        border: "1px solid var(--border)",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
@@ -443,13 +443,13 @@ export function PairDetailDialog({
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "var(--card)",
+                        border: "1px solid var(--border)",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
                     />
-                    <Bar dataKey="volume" fill="#6366f1" radius={[2, 2, 0, 0]} isAnimationActive={!reducedMotion} />
+                    <Bar dataKey="volume" fill="#4fb8a8" radius={[2, 2, 0, 0]} isAnimationActive={!reducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

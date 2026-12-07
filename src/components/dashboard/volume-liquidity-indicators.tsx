@@ -332,7 +332,7 @@ export const VolumeLiquidityIndicators = memo(function VolumeLiquidityIndicators
                     border: "1px solid var(--border)",
                   }}
                 />
-                <Bar yAxisId="volume" dataKey="volume" fill="#6366f1" radius={[4, 4, 0, 0]} name="Volume" />
+                <Bar yAxisId="volume" dataKey="volume" fill="#4fb8a8" radius={[4, 4, 0, 0]} name="Volume" />
                 <Bar yAxisId="liquidity" dataKey="liquidity" radius={[4, 4, 0, 0]} name="Liquidity %">
                   {chartData.map((entry, index) => (
                     <Cell

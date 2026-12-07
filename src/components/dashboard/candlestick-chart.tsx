@@ -457,7 +457,7 @@ export const CandlestickChart = memo(function CandlestickChart({
               <polyline
                 points={overlayLines.ema12}
                 fill="none"
-                stroke="#8b5cf6"
+                stroke="#d9b25f"
                 strokeWidth={1.5}
                 opacity={0.8}
               />

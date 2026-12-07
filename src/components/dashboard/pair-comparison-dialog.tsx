@@ -41,7 +41,7 @@ import { useMemo } from "react";
 import { getCurrencyDisplayName } from "@/lib/currency-names";
 
 // Colors for up to 4 comparison lines
-const COLORS = ["#8b5cf6", "#f59e0b", "#34d399", "#f87171"];
+const COLORS = ["#d9b25f", "#4fb8a8", "#c14b42", "#9a6fd0"]; // PoE palette (iter 151)
 
 interface PairComparisonDialogProps {
   open: boolean;
@@ -258,7 +258,7 @@ export function PairComparisonDialog({
                 <LineChart data={chartData}>
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="hsl(var(--border))"
+                    stroke="var(--border)"
                   />
                   <XAxis
                     dataKey="timestamp"
@@ -273,8 +273,8 @@ export function PairComparisonDialog({
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
+                      backgroundColor: "var(--card)",
+                      border: "1px solid var(--border)",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}

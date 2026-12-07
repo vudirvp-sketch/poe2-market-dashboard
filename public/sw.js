@@ -16,7 +16,7 @@
 // - Other static:      cache-first (icons, manifest, etc.)
 // ============================================================================
 
-const CACHE_NAME = 'poe2-market-v1783923390088';
+const CACHE_NAME = 'poe2-market-v1796655614918';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

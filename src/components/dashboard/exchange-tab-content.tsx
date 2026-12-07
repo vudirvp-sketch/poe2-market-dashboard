@@ -197,8 +197,9 @@ export function ExchangeTabContent(props: ExchangeTabContentProps) {
 
           {/* §1.1: View toggle + §1.2: Quick Filter Chips + §2.3: Extended Filters */}
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            {/* Quick Filter Chips (§1.2) */}
-            <div className="flex items-center gap-1.5" role="group" aria-label={t("ariaExchangeFilters")}>
+            {/* Quick Filter Chips (§1.2) — iter 151: flex-wrap so the chips
+                stack on narrow viewports instead of stretching the page */}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("ariaExchangeFilters")}>
               <Badge
                 variant={activeFilter === "all" ? "default" : "outline"}
                 className="cursor-pointer"

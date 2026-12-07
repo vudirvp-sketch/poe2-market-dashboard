@@ -11,7 +11,6 @@
 import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from "react";
 import {
   RefreshCw,
-  Activity,
   Sun,
   Moon,
   Clock,
@@ -186,6 +185,37 @@ function getMountedServerSnapshot(): boolean {
   return false;
 }
 
+// ---------------------------------------------------------------------------
+// Gold orb emblem (iter 151 redesign)
+//
+// A small inline SVG "currency orb" — radial gold fill with a highlight and a
+// thin outer ring. Mirrors public/logo.svg so the favicon, the PWA icons and
+// the header all show the same mark. Purely decorative → aria-hidden.
+// ---------------------------------------------------------------------------
+function OrbEmblem({ size = 26 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0 drop-shadow-[0_0_6px_rgba(217,178,95,0.35)]"
+    >
+      <defs>
+        <radialGradient id="orb-grad" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#f6e7bd" />
+          <stop offset="45%" stopColor="#d9b25f" />
+          <stop offset="100%" stopColor="#7a5a1e" />
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="10.5" fill="url(#orb-grad)" />
+      <circle cx="16" cy="16" r="13.5" stroke="#d9b25f" strokeOpacity="0.45" strokeWidth="1.5" fill="none" />
+      <circle cx="12" cy="12" r="2.4" fill="#fff7e0" opacity="0.85" />
+    </svg>
+  );
+}
+
 export function Header({
   realms,
   leagues,
@@ -289,14 +319,23 @@ export function Header({
   const effectivePhase = getEffectivePhase(phaseInfo);
 
   return (
-    <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-40">
+    <header className="border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-40">
+      {/* Gold hairline under the header — torchlight seam (iter 151) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent"
+      />
       <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex items-center gap-2.5">
         {/* Scrollable bar — all items except "More" menu */}
         <div className="flex items-center gap-2.5 overflow-x-auto min-w-0 flex-1">
-        {/* Logo — §1.4: prominent */}
+        {/* Logo — §1.4: prominent; gold orb emblem + gilded title (iter 151) */}
         <div className="flex items-center gap-2 shrink-0">
-          <Activity className="h-6 w-6 text-primary" aria-hidden="true" />
-          <h1 className="text-lg font-bold tracking-tight">{t("appTitle")}</h1>
+          <OrbEmblem />
+          <h1
+            className="text-lg font-bold tracking-tight bg-gradient-to-b from-amber-700 via-amber-600 to-amber-800 dark:from-amber-100 dark:via-amber-300 dark:to-amber-500 bg-clip-text text-transparent"
+          >
+            {t("appTitle")}
+          </h1>
         </div>
 
         {/* Realm + League selector — §1.4: compact */}

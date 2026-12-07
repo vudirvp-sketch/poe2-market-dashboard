@@ -5,60 +5,6 @@
 
 ---
 
-Task ID: iter-149
-Agent: main
-Task: iter 149 — delete the Gold Map ROI (P10) tab completely per user request: «вкладку gold roi --- удали чисто, отовсюду упоминания и прочее, она бесполезная!» The tab shipped iter 127 (calculator) + iter 132 (trend chart) but was deemed not useful enough to keep.
-
-Work Log:
-- Cloned repo. Read `STATUS.md` (iter 148 SHIPPED), `worklog.md` (iter 148 + iter 147).
-- Audited all mentions of `gold-map-roi` / `GoldMapRoi` / `goldMap*` / `P10` / `tabGoldMapRoi` / `fallbackGoldMapRoi` / `poe2-gold-map-roi-inputs` across the codebase. Found 21 files referencing the feature.
-- **Deleted files (8 total):**
-  - `src/components/dashboard/gold-map-roi-tab.tsx` — top-level tab content.
-  - `src/components/dashboard/gold-map-roi-calculator.tsx` — ROI calculator (gold → Div via best 3-way chain, minus map cost).
-  - `src/components/dashboard/gold-map-roi-trend-chart.tsx` — historical best-cycle profit % SVG line chart.
-  - `src/__tests__/gold-map-roi-tab.test.tsx` — tab integration tests.
-  - `src/__tests__/gold-map-roi-calculator.test.ts` — calculator unit tests.
-  - `src/__tests__/gold-map-roi-trend-chart.test.tsx` — trend chart tests.
-  - `docs/design/P10-gold-map-roi-design.md` — design doc.
-  - `src/app/api/flipper/triangular/history/route.ts` — Next.js proxy route (only consumer was the trend chart).
-- **Kept (NOT deleted):**
-  - Backend route `/api/v1/arbitrage/triangular/history` (TD-3 Phase 3 persistence — has its own pytest suite in `tests/test_triangular_cycles_route.py`, 13 tests).
-  - TS types `TriangularCycleHistoryPoint` / `TriangularCyclesHistoryResponse` in `src/lib/types.ts` — describe the backend response shape; updated comments to reference the backend route directly (was: `/api/flipper/triangular/history`).
-- **Modified source files:**
-  - `src/components/dashboard/dashboard-toolbar.tsx` — removed `MapPin` from lucide imports + removed the `TabsTrigger value="gold-map-roi"` block (4 lines).
-  - `src/components/dashboard/dashboard-page.tsx` — removed `GoldMapRoiTab` dynamic import (8 lines); removed `"gold-map-roi"` from `TAB_MAP` (now 15 entries, was 16); removed the `TabsContent value="gold-map-roi"` block (5 lines); updated TAB_MAP comment block (removed P10 references, added iter-149 removal note).
-  - `src/lib/i18n/locales/en.ts` — removed 49 keys (`tabGoldMapRoi`, `fallbackGoldMapRoi`, 47 `goldMap*` keys).
-  - `src/lib/i18n/locales/ru.ts` — same 49 keys removed.
-  - `src/lib/i18n/locales/ko.ts` — same 49 keys removed.
-  - `src/lib/i18n/locales/zh.ts` — same 49 keys removed (Python script used to handle non-ASCII chars reliably).
-  - `src/lib/types.ts` — updated 2 docstring URLs from `/api/flipper/triangular/history` to `/api/v1/arbitrage/triangular/history` (since the proxy route is gone).
-- **Documentation updates:**
-  - `STATUS.md` — header bump (iter 148 → iter 149); added KI-35 (Gold Map ROI tab deleted) to closed section with full inventory of what was removed vs kept; removed the P10 design-doc row from Design-docs table; removed the "Gold Map ROI trend chart shows No cycle history yet" row from Quick Reference; removed the "iter 132" reference from "Dependency-free SVG line chart pattern" insight (kept the insight itself — pattern is generic, canonical template `storage-value-history-chart.tsx` still exists).
-  - `AGENT_NAVIGATION.md` — removed `P10-gold-map-roi-design.md` from the `docs/design/` row.
-  - `docs/ARCHITECTURE.md` — header version bump (1.1 → 1.2); updated layer diagram (16 → 15 tabs, removed Gold Map ROI line); removed the Gold Map ROI row from the tabs table; updated "Removed tabs" note (added Gold Map ROI iter 149 KI-35).
-  - `docs/DATA_FLOW.md` — header version bump (1.3 → 1.4); removed `/api/flipper/triangular/history` line from §6 proxy-route listing; removed `triangular/history/route.ts` line from §6 file-mapping; removed the "Gold Map ROI" row from §9 tabs table (renumbered 14-15-16 → 13-14-15); added `Gold Map ROI` to "Removed tabs" list.
-  - `docs/DATA_CONTRACTS.md` — header version bump (1.2 → 1.3); removed `/api/flipper/triangular/history` row from the proxy-route mapping table.
-  - `docs/MARKET_PLAYBOOK.md` — header bump (iter 142 → iter 149); §B P10 row marked «Удалён iter 149 (KI-35)»; §C P10 row marked «удалён iter 149»; §D.2 P10 row marked «Удалён iter 149 (KI-35)»; §E removed `P10-gold-map-roi-design.md` from related docs; §A P10 pattern entry KEPT (it's the market-pattern inventory from the video guide, not a code reference); §B summary updated (10 ready → 9 ready + 1 deleted).
-  - `docs/design/TD-3-4-5-9-persistence-gaps-design.md` — removed the §C.8 P10 cross-reference from the related-docs list.
-- **Final verification:**
-  - `npx tsc --noEmit` → clean (0 errors).
-  - `npx eslint .` → 0 errors, 110 warnings (all pre-existing; 0 new warnings from my changes — verified by running ESLint on the 7 modified TS files individually).
-  - `npx jest --silent` → **640 passed** (was 704 in iter 148; -64 = 3 deleted gold-map-roi test files).
-  - `pytest tests/ --ignore=tests/e2e` → **1518 passed** (unchanged from iter 148 — no Python changes this iter).
-- **Worklog trim:** removed iter-147 section (rule: last 2 iterations only). Kept iter-148 + iter-149.
-
-Stage Summary:
-- **iter 149 SHIPPED — Gold Map ROI (P10) tab fully removed. 8 files deleted, 11 files modified, 49 i18n keys × 4 locales stripped, TAB_MAP 16 → 15 entries. 1518 pytest + 640 Jest green + tsc clean + 0 new ESLint warnings.**
-- **What was NOT done (intentionally deferred to iter 150+):**
-  - **Per-tab UX/logic deep-audit** — still deferred since iter 139. iter 149 was a tab DELETION, not a per-tab audit. Candidate for iter 150+.
-  - **Leveling-uniques-widget full RU coverage** — still deferred since iter 148. Add `nameRu` field to backend `LevelingUniqueData` model + manually populate for 10 curated items.
-  - **Re-run F1 pipeline** (`--fetch-ru-by-item`) — 9 currency items still untranslated + 1 no-Cyrillic (`aldurs-saga`). Re-run after a patch / monthly.
-  - **TD-6 Phase 3 — re-audit cycle** — monthly `--audit` + `--apply-audit` (currency) + `--fetch-unique-ru` + `--apply-unique` (unique items) + `python scripts/sync_currency_names_ts.py`. Routine maintenance.
-  - **TD-3 runtime log verification** — still deferred since iter 136 (requires prod access).
-- **Stopping point:** iter 149 = Gold Map ROI (P10) tab fully deleted (8 files deleted, 11 modified, 49 i18n keys × 4 locales stripped, 1518 pytest + 640 Jest green + tsc clean + 0 new ESLint warnings). Next iter candidates: (a) per-tab UX/logic deep-audit (deferred since iter 139 — large scope); (b) leveling-uniques-widget full RU coverage via backend `nameRu` field (small scope, finishes the unique-items RU story); (c) re-run F1 pipeline (`--fetch-ru-by-item`) after a patch / monthly to pick up 9 untranslated items; (d) TD-3 runtime log verification (requires prod access); (e) any new bugs the user identifies.
-
----
-
 Task ID: iter-150
 Agent: main
 Task: iter 150 — Leveling-uniques-widget full RU coverage. Closes candidate (b) from iter 149 stop point: add `nameRu` field to the backend `LevelingUniqueData` model and populate curated poe2db RU translations, removing the widget's dependency on the fragile `getUniqueDisplayName(name, "ru")` slug-lookup (which had ~1/10 coverage due to slug mismatch — see iter-148 worklog). Per principle «лучше недоделать, чем сломать»: only populate confirmed poe2db translations, leave the rest as `None` with a documented extension path.
@@ -149,3 +95,31 @@ Stage Summary:
   - **TD-6 Phase 3 — re-audit cycle** — monthly `--audit` + `--apply-audit` (currency) + `--fetch-unique-ru` + `--apply-unique` (unique items) + `python scripts/sync_currency_names_ts.py`. Routine maintenance. Periodic re-check of leveling-uniques table for new poe2db RU matches.
   - **TD-3 runtime log verification** — still deferred since iter 136 (requires prod access).
 - **Stopping point:** iter 150 = Leveling-uniques-widget full RU coverage (backend `nameRu` field added with 4/10 confirmed poe2db RU translations; frontend widget uses `unique.nameRu` directly; +9 pytest + +1 jest, 1527 pytest + 641 Jest + tsc clean + 0 new ESLint warnings). Next iter candidates: (a) per-tab UX/logic deep-audit (deferred since iter 139 — large scope); (b) extend leveling-uniques `nameRu` coverage — re-run `--fetch-unique-ru` after a poe2db update, manually curate new matches in `_LEVELING_UNIQUES` (small scope, requires poe2db to add new RU pages); (c) re-run F1 pipeline (`--fetch-ru-by-item`) after a patch / monthly to pick up 9 untranslated items; (d) TD-6 Phase 3 routine re-audit cycle; (e) TD-3 runtime log verification (requires prod access); (f) any new bugs the user identifies.
+
+---
+
+Task ID: iter-151
+Agent: main
+Task: iter 151 — full visual rework of the dashboard per user request: «вот мой существующий дашборд унылый, хочу чтобы ты его переработал». The app still used the stock shadcn/ui grayscale palette (pure-neutral OKLCH tokens, violet accent) from the initial scaffold — zero visual identity. Reworked into a PoE-flavored "Gilded Obsidian" design language: warm obsidian surfaces, PoE-gold accents, themed charts, branded header/emblem/icons.
+
+Work Log:
+- **Theme tokens rewritten (`src/app/globals.css`):** every CSS variable NAME kept identical (zero component contract changes) but values shifted to the Gilded Obsidian palette — dark mode (default): warm obsidian background `oklch(0.165 0.006 75)`, elevated card `oklch(0.205 0.008 78)`, PoE-gold primary `oklch(0.82 0.125 85)` on dark-bronze foreground; light mode: aged-parchment background `oklch(0.965 0.006 85)` with deep-bronze primary `oklch(0.55 0.095 80)`. Chart palette (both modes): gold / teal / crimson / violet / ember. WCAG 2.1 AA contrast kept (muted-foreground ≥ 4.5:1 small text on card bg in both modes; primary-foreground on primary ≥ 4.5:1).
+- **BUG FIXED — recharts tooltips/grids were falling back to recharts defaults:** every chart component passed `hsl(var(--card))` / `hsl(var(--border))` into recharts props, but this project's tokens are OKLCH — `hsl(oklch(...))` is invalid CSS, so recharts silently used its DEFAULT WHITE tooltip and near-invisible grid lines (jarring white boxes in dark mode). Fixed by (1) sed-replacing all 10 occurrences of `hsl(var(--card))`/`hsl(var(--border))` → `var(--card)`/`var(--border)` across 6 chart components (market-overview, detail-dialog, comparative-chart, comparison-dialog, pair-comparison-dialog, pair-detail-dialog), and (2) adding a global `.recharts-*` theming block in globals.css (popover-colored tooltip via `!important` over recharts inline styles; `--border`-colored grid lines; `--muted-foreground` axis ticks) so ALL charts inherit the theme from one place.
+- **Atmosphere + polish layers (globals.css):** fixed-attachment torchlight background (faint gold glow top edge + vignette bottom, softer parchment wash in light mode); gold text selection; slim warm scrollbars; `[data-slot="card"]` hover gold hairline + lift; `[data-slot="tabs-trigger"]` active-state gold underline (inset box-shadow — no layout shift); volume-indicator row/card colors retuned from blue to PoE gold (rgba(212,169,78)/rgba(220,183,101)); search-highlight pulse retuned indigo → gold; focus-visible ring now `var(--ring)` directly (was `hsl(var(--ring))` — same OKLCH bug).
+- **Header rebrand (`src/components/dashboard/header.tsx`):** generic `Activity` lucide icon → custom inline `OrbEmblem` SVG (radial gold orb + thin ring + highlight, drop-shadow glow, aria-hidden) matching the new logo/favicon; app title now a gold gradient (`bg-clip-text`, amber-700→amber-800 in light / amber-100→amber-500 in dark — AA large-text contrast both modes); header bottom got a gold torchlight hairline (`bg-gradient-to-r from-transparent via-primary/45 to-transparent`); backdrop-blur-sm → md. Title text still renders via `t("appTitle")` — all header i18n tests pass unchanged.
+- **Overview tab KPI cards (`market-overview.tsx`):** four KPI icons moved from uniform `text-primary` to tinted icon boxes (amber/emerald/violet/sky, `bg-{color}-400/10` chips) so the row reads at a glance; volume trend chart indigo `#6366f1` → PoE gold `#d9b25f` (line + gradient fill); PIE_COLORS indigo-violet rainbow → PoE palette (gold, bronze, teal, crimson, violet, azure, ember, sage, rose, cyan).
+- **Chart palette sweep (6 more components):** comparative-chart + comparison-dialog + pair-comparison-dialog multi-line `COLORS` arrays gold-led PoE palettes; detail-dialog price history line + gradient violet → gold, volume bar indigo → teal `#4fb8a8`; candlestick-chart EMA12 overlay violet → gold (EMA26 cyan kept — distinct MA overlay pairing); volume-liquidity-indicators + pair-detail-dialog volume bars indigo → teal.
+- **Mobile overflow fixes (pre-existing, found during visual check):** (1) `ui/tabs.tsx` TabsList now `max-w-full overflow-x-auto` — the 15-tab strip previously stretched the page to 1884px on a 375px viewport (page scrollWidth 1899 → 375 after fix); (2) `exchange-tab-content.tsx` quick-filter chip group now `flex-wrap` (residual 401 → 375px). Desktop layout unchanged (w-fit still caps at content width).
+- **Rebrand assets:** `layout.tsx` viewport themeColor `#8b5cf6` → gold `#c8a558`; `public/manifest.json` background_color `#0a0a0a` → obsidian `#17140f` + theme_color → `#c8a558`; `public/logo.svg` replaced (template "Z" mark → gold orb emblem, same mark as header OrbEmblem); `public/icon-{192,512,1024}.png` regenerated (gold orb on obsidian rounded tile, numpy/PIL supersampled render, verified programmatically: gold center pixel, dark tile, non-blank).
+- **Verification:** `npx tsc --noEmit` clean; `npx eslint` on all 9 touched components → 0 errors, warning count identical to HEAD baseline (38 before = 38 after — 0 new); full Jest suite **641/641 passed**; pytest **27 failed / 1500 passed — byte-identical failure set on pristine HEAD** (pre-existing sandbox-environment failures, frontend-only iter, none related to changes); production `npm run build` green; live visual check via headless browser (agent-browser) against real dev server with POE2Scout-data mocks (upstream Cloudflare-challenges the sandbox IP — environmental, verified: `/Leagues` endpoint still returns real JSON through the app proxy): dark theme tokens applied, orb emblem + gradient title rendered, 3 charts + 4 KPI cards + 20 heatmap tiles populated, volume indicators gold, tooltip dark-popover-styled, mobile 375px zero horizontal overflow, light mode parchment. React "unique key" console warnings verified pre-existing (identical with original header.tsx restored).
+
+Stage Summary:
+- **iter 151 SHIPPED — Gilded Obsidian visual rework. Stock grayscale → PoE dark-stone + gold identity: theme tokens (dark+light), branded header (gold orb emblem + gradient title + torchlight hairline), themed charts (gold/teal PoE palette + recharts tooltip/grid theming bug fixed), atmosphere layers (torchlight bg, gold selection, warm scrollbars, card/tab polish), volume indicators + search-highlight retuned blue/indigo → gold, PWA rebrand (themeColor, manifest colors, logo.svg, icon-{192,512,1024}.png), 2 pre-existing mobile overflow fixes (tabs strip + exchange filter chips). tsc clean, 0 new ESLint warnings, 641/641 Jest, pytest unchanged vs HEAD, production build green, live browser check passed.**
+- **Modified files (13):** `src/app/globals.css` (theme rewrite + atmosphere + recharts theming + retuned volume/search styles), `src/app/layout.tsx` (themeColor), `src/components/dashboard/header.tsx` (OrbEmblem + gradient title + hairline), `src/components/dashboard/market-overview.tsx` (KPI icon boxes + gold volume chart + PoE PIE_COLORS), `src/components/dashboard/detail-dialog.tsx`, `src/components/dashboard/comparative-chart.tsx`, `src/components/dashboard/comparison-dialog.tsx`, `src/components/dashboard/pair-comparison-dialog.tsx`, `src/components/dashboard/pair-detail-dialog.tsx` (palette sweep + hsl→var fix), `src/components/dashboard/candlestick-chart.tsx` (EMA12 gold), `src/components/dashboard/volume-liquidity-indicators.tsx` (teal volume bars), `src/components/dashboard/exchange-tab-content.tsx` (flex-wrap chips), `src/components/ui/tabs.tsx` (scrollable TabsList). Plus assets: `public/logo.svg`, `public/icon-{192,512,1024}.png`, `public/manifest.json`.
+- **Design constraints honored:** all CSS variable names unchanged (no component contract/test churn); `t("appTitle")` still renders the title (header i18n tests untouched); no layout changes on desktop except the two intentional mobile fixes; WCAG 2.1 AA contrast preserved in both themes; prefers-reduced-motion block untouched.
+- **What was NOT done (intentionally deferred):**
+  - **PoE2Scout upstream unreachable from the dev sandbox** (Cloudflare bot challenge on data endpoints; `/Leagues` still works). Visual check used browser-side network mocks mirroring the real response shapes. NOT an app bug — verify on a normal network when convenient.
+  - **Per-tab UX/logic deep-audit** — still deferred since iter 139 (this was a visual rework, not a per-tab audit).
+  - **F1 re-run / TD-6 Phase 3 routine re-audit** — unchanged cadence (monthly / after patch).
+  - **Fonts unchanged** (Geist local files) — a display serif for the title is a possible iter-152+ candidate but requires bundling a new font file; deferred to avoid build-time font risk.
+- **Stopping point:** iter 151 = visual rework complete and verified end-to-end. Next iter candidates: (a) per-tab UX/logic deep-audit (deferred since iter 139); (b) display font for the app title (needs a bundled font file); (c) F1 pipeline re-run after next poe2db update; (d) TD-3 runtime log verification (requires prod access); (e) any new bugs the user identifies.

@@ -69,10 +69,16 @@ interface MarketOverviewProps {
   backendOnline?: boolean;
 }
 
+// PoE-flavored chart palette (iter 151): gold, bronze, teal, crimson, violet,
+// azure, ember, sage, rose, cyan — matches the Gilded Obsidian theme tokens.
 const PIE_COLORS = [
-  "#6366f1", "#8b5cf6", "#a78bfa", "#c084fc", "#e879f9",
-  "#f472b6", "#fb923c", "#fbbf24", "#34d399", "#22d3ee",
+  "#d9b25f", "#8a7a55", "#4fb8a8", "#c14b42", "#9a6fd0",
+  "#5b8fd9", "#e0913f", "#7fae6f", "#d96f9e", "#57c7d4",
 ];
+
+// Gold accent for the volume trend line + its gradient fill
+// (iter 151 redesign, was indigo #6366f1)
+const ACCENT_GOLD = "#d9b25f";
 
 export function MarketOverview({ realm, league, onItemClick, backendOnline }: MarketOverviewProps) {
   const { t, locale } = useI18n();
@@ -253,7 +259,9 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
         <Card>
           <CardContent className="py-5 px-5">  {/* §1.6: increased padding */}
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" />
+              <div className="rounded-md bg-amber-400/10 p-1.5 shrink-0">
+                <BarChart3 className="h-4 w-4 text-amber-400" aria-hidden="true" />
+              </div>
               <p className="text-xs text-muted-foreground">{t("totalVolume24h")}</p>
             </div>
             <p className="text-2xl font-bold font-mono mt-1">
@@ -268,7 +276,9 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
         <Card>
           <CardContent className="py-5 px-5">
             <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-primary" />
+              <div className="rounded-md bg-emerald-400/10 p-1.5 shrink-0">
+                <Activity className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              </div>
               <p className="text-xs text-muted-foreground">{t("medianChange24h")}</p>
             </div>
             <p className={`text-2xl font-bold font-mono mt-1 ${
@@ -285,7 +295,9 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
         <Card>
           <CardContent className="py-5 px-5">  {/* §1.6: increased padding */}
             <div className="flex items-center gap-2">
-              <Coins className="h-5 w-5 text-primary" />
+              <div className="rounded-md bg-violet-400/10 p-1.5 shrink-0">
+                <Coins className="h-4 w-4 text-violet-400" aria-hidden="true" />
+              </div>
               <p className="text-xs text-muted-foreground">{t("trackedItems")}</p>
             </div>
             <p className="text-2xl font-bold font-mono mt-1">
@@ -296,7 +308,9 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
         <Card>
           <CardContent className="py-5 px-5">  {/* §1.6: increased padding */}
             <div className="flex items-center gap-2">
-              <ArrowLeftRight className="h-5 w-5 text-primary" />
+              <div className="rounded-md bg-sky-400/10 p-1.5 shrink-0">
+                <ArrowLeftRight className="h-4 w-4 text-sky-400" aria-hidden="true" />
+              </div>
               <p className="text-xs text-muted-foreground">{t("exchangePairs")}</p>
             </div>
             <p className="text-2xl font-bold font-mono mt-1">
@@ -340,11 +354,11 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
                 <AreaChart data={trendData}>
                   <defs>
                     <linearGradient id="volGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                      <stop offset="5%" stopColor={ACCENT_GOLD} stopOpacity={0.35} />
+                      <stop offset="95%" stopColor={ACCENT_GOLD} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="timestamp"
                     tick={{ fontSize: 10 }}
@@ -362,8 +376,8 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
+                      backgroundColor: "var(--card)",
+                      border: "1px solid var(--border)",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}
@@ -372,7 +386,7 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
                   <Area
                     type="monotone"
                     dataKey="totalVolume"
-                    stroke="#6366f1"
+                    stroke={ACCENT_GOLD}
                     fill="url(#volGrad)"
                     strokeWidth={2}
                     isAnimationActive={!reducedMotion}
@@ -453,7 +467,7 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
               <div className="h-[260px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={topMoversBarData} layout="vertical" margin={{ left: 20, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
                     <XAxis
                       type="number"
                       tick={{ fontSize: 10 }}
@@ -467,8 +481,8 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "var(--card)",
+                        border: "1px solid var(--border)",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
@@ -517,8 +531,8 @@ export function MarketOverview({ realm, league, onItemClick, backendOnline }: Ma
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "var(--card)",
+                          border: "1px solid var(--border)",
                           borderRadius: "8px",
                           fontSize: "12px",
                         }}

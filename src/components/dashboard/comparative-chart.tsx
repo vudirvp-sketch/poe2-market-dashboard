@@ -41,7 +41,7 @@ import { formatLocaleDate } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 // Colors for up to 6 comparison lines
-const COLORS = ["#8b5cf6", "#f59e0b", "#34d399", "#f87171", "#06b6d4", "#ec4899"];
+const COLORS = ["#d9b25f", "#4fb8a8", "#c14b42", "#9a6fd0", "#5b8fd9", "#d96f9e"]; // PoE palette (iter 151)
 
 interface SeriesData {
   itemId: string;
@@ -442,7 +442,7 @@ export const ComparativeChart = memo(function ComparativeChart({
             <div className="h-[350px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="timestamp"
                     tick={{ fontSize: 10 }}
@@ -454,8 +454,8 @@ export const ComparativeChart = memo(function ComparativeChart({
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
+                      backgroundColor: "var(--card)",
+                      border: "1px solid var(--border)",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}
